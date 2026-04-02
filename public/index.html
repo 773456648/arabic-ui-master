@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FADI OPERATIONS | TACTICAL C2</title>
-    <!-- تضمين مكتبات الخرائط والرسوم -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
         :root {
             --primary: #00ff9d;
-            --bg: #05070a;
-            --panel: #0d1117;
-            --border: #30363d;
-            --danger: #ff4a4a;
-            --font: 'JetBrains Mono', 'Fira Code', monospace;
+            --primary-glow: rgba(0, 255, 157, 0.4);
+            --bg: #030507;
+            --panel: #0a0e14;
+            --border: #1f2937;
+            --danger: #ff2a2a;
+            --warning: #ffb800;
+            --font: 'Share Tech Mono', monospace;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
             background-color: var(--bg);
             color: var(--primary);
@@ -27,29 +31,55 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            text-transform: uppercase;
+        }
+
+        /* تأثير الشاشة القديمة (CRT Scanlines) */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
         }
 
         /* Top Status Bar */
         .status-header {
             height: 40px;
-            background: var(--panel);
-            border-bottom: 1px solid var(--border);
+            background: #05070a;
+            border-bottom: 1px solid var(--primary);
             display: flex;
             align-items: center;
-            padding: 0 15px;
-            font-size: 11px;
+            padding: 0 20px;
+            font-size: 14px;
             justify-content: space-between;
+            box-shadow: 0 0 10px var(--primary-glow);
+            z-index: 10;
+        }
+
+        .glitch-text {
+            text-shadow: 0 0 5px var(--danger);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
         }
 
         /* Layout Grid */
         .grid-container {
             display: grid;
-            grid-template-columns: 350px 1fr 380px;
-            grid-template-rows: 1fr 250px;
+            grid-template-columns: 350px 1fr 400px;
+            grid-template-rows: 1fr 280px;
             flex: 1;
-            gap: 5px;
-            padding: 5px;
-            background: #000;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg);
         }
 
         .pane {
@@ -58,39 +88,47 @@
             display: flex;
             flex-direction: column;
             position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
         }
 
         .pane-header {
-            background: #161b22;
-            padding: 5px 10px;
-            font-size: 10px;
+            background: #0f141c;
+            padding: 8px 12px;
+            font-size: 12px;
             font-weight: bold;
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
-            color: #8b949e;
+            color: #b0c4de;
+            letter-spacing: 1px;
         }
 
         /* Map Section */
-        #map { height: 100%; width: 100%; background: #000 !important; }
+        #map { height: 100%; width: 100%; background: #000 !important; z-index: 1;}
 
         /* Decryption Visualizer */
         .decrypt-box {
             padding: 10px;
-            font-size: 12px;
+            font-size: 13px;
             overflow: hidden;
-            background: #000;
+            background: #020304;
             flex: 1;
         }
 
         .hash-line {
             display: flex;
             justify-content: space-between;
-            border-bottom: 1px solid #111;
-            padding: 2px 0;
+            border-bottom: 1px dashed #1a2332;
+            padding: 3px 0;
+            animation: slideDown 0.2s ease-out;
         }
 
-        .hash-char { color: var(--danger); }
+        @keyframes slideDown {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .hash-char { color: var(--danger); text-shadow: 0 0 5px red; }
 
         /* Radar View */
         .radar-container {
@@ -98,23 +136,25 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle, #111 0%, #000 100%);
+            background: repeating-radial-gradient(circle, #020304 0, #0a0e14 20px);
             position: relative;
+            overflow: hidden;
         }
 
         .radar-circle {
             position: absolute;
-            border: 1px solid rgba(0, 255, 157, 0.1);
+            border: 1px solid rgba(0, 255, 157, 0.2);
             border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0,255,157,0.1);
         }
 
         .radar-sweep {
             position: absolute;
-            width: 150px;
-            height: 150px;
-            background: conic-gradient(from 0deg, rgba(0, 255, 157, 0.3) 0%, transparent 50%);
+            width: 200px;
+            height: 200px;
+            background: conic-gradient(from 0deg, var(--primary-glow) 0%, transparent 60%);
             border-radius: 50%;
-            animation: sweep 4s linear infinite;
+            animation: sweep 3s linear infinite;
         }
 
         @keyframes sweep {
@@ -122,133 +162,181 @@
             to { transform: rotate(360deg); }
         }
 
+        .radar-target {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--danger);
+            border-radius: 50%;
+            box-shadow: 0 0 10px red;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
         /* Logs Console */
         .console {
-            background: #000;
+            background: #020304;
             padding: 10px;
-            font-size: 11px;
+            font-size: 12px;
             overflow-y: auto;
             flex: 1;
             color: #d1d5db;
         }
 
-        .log-entry { margin-bottom: 3px; border-left: 2px solid var(--primary); padding-left: 8px; }
-        .ts { color: #8b949e; margin-right: 5px; }
+        .log-entry { 
+            margin-bottom: 5px; 
+            border-left: 2px solid var(--primary); 
+            padding-left: 10px; 
+            line-height: 1.4;
+        }
+        
+        .ts { color: #58a6ff; margin-right: 8px; }
+        .log-warn { color: var(--warning); border-left-color: var(--warning); }
+        .log-crit { color: var(--danger); border-left-color: var(--danger); font-weight: bold; }
 
         /* Targets List */
         .target-card {
-            padding: 10px;
+            padding: 12px;
             border-bottom: 1px solid var(--border);
-            font-size: 11px;
+            font-size: 12px;
+            transition: 0.3s;
         }
 
-        .target-card:hover { background: #1f2937; cursor: pointer; }
+        .target-card:hover { 
+            background: rgba(0, 255, 157, 0.1); 
+            cursor: crosshair; 
+            border-left: 3px solid var(--primary);
+        }
 
         .progress-mini {
-            height: 3px;
-            background: #222;
-            margin-top: 5px;
+            height: 4px;
+            background: #111;
+            margin-top: 8px;
+            border-radius: 2px;
+            overflow: hidden;
         }
-        .progress-inner { height: 100%; background: var(--primary); transition: width 0.5s; }
+        .progress-inner { height: 100%; background: var(--primary); box-shadow: 0 0 5px var(--primary); transition: width 0.5s; }
 
         /* Scrollbar */
-        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: var(--bg); }
-        ::-webkit-scrollbar-thumb { background: var(--border); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
+        .btn-inject {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            font-size: 12px;
+            padding: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .btn-inject:hover {
+            background: var(--danger);
+            color: #000;
+            box-shadow: 0 0 15px red;
+        }
     </style>
 </head>
 <body>
 
 <div class="status-header">
     <div>
-        <span style="color:var(--danger)">● LIVE SESSION</span> | 
-        ID: F-8821-X | 
-        PROXY: TUN-AES-256 | 
-        NODES: 1,429
+        <span class="glitch-text">● SYS-ADMIN: FADI</span> | 
+        ID: C2-GHOST-99 | 
+        UPLINK: ENCRYPTED-AES-256 | 
+        ACTIVE NODES: <span id="node-count">1,429</span>
     </div>
-    <div id="clock">00:00:00 UTC</div>
+    <div id="clock" style="color: #fff; text-shadow: 0 0 5px #fff;">00:00:00 UTC</div>
 </div>
 
 <div class="grid-container">
-    <!-- Left: Targets and Payload -->
     <div class="pane">
-        <div class="pane-header">INFILTRATION TARGETS <span>[ACTIVE]</span></div>
+        <div class="pane-header">INFILTRATION TARGETS <span style="color:var(--primary)">[ONLINE]</span></div>
         <div id="targets-list" style="overflow-y:auto; flex:1;">
-            <!-- Targets injected here -->
-        </div>
-        <div class="pane" style="height: 150px; border:none; border-top: 1px solid var(--border)">
-            <div class="pane-header">PAYLOAD GENERATOR</div>
-            <div style="padding:10px; display:flex; flex-direction:column; gap:5px;">
-                <select style="background:#000; color:var(--primary); border:1px solid var(--border); font-size:10px; padding:3px;">
-                    <option>STAGED_REVERSE_TCP</option>
-                    <option>SILENT_KEYLOGGER_V3</option>
-                    <option>KERNEL_EXPLOIT_LPE</option>
+            </div>
+        <div class="pane" style="height: 160px; border:none; border-top: 1px solid var(--border)">
+            <div class="pane-header" style="color:var(--danger)">PAYLOAD DEPLOYMENT</div>
+            <div style="padding:15px; display:flex; flex-direction:column; gap:10px;">
+                <select id="payload-type" style="background:#020304; color:var(--primary); border:1px solid var(--border); font-family:var(--font); font-size:12px; padding:6px; outline:none;">
+                    <option>WORM_PROPAGATOR_V2</option>
+                    <option>RANSOM_ENCRYPTOR_X</option>
+                    <option>SILENT_KEYLOGGER_SYS</option>
+                    <option>ROOTKIT_ZERO_DAY</option>
                 </select>
-                <button onclick="generatePayload()" style="background:var(--primary); border:none; color:#000; font-size:10px; padding:5px; font-weight:bold; cursor:pointer;">INJECT PAYLOAD</button>
+                <button class="btn-inject" onclick="generatePayload()">EXECUTE PAYLOAD</button>
             </div>
         </div>
     </div>
 
-    <!-- Center: Global Map and Radar -->
-    <div style="display:flex; flex-direction:column; gap:5px;">
-        <div class="pane" style="flex:1;">
-            <div class="pane-header">GLOBAL INTELLIGENCE FEED <span>GEO_TRACKING: ON</span></div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="pane" style="flex:1; border: 1px solid var(--primary); box-shadow: 0 0 15px rgba(0,255,157,0.1);">
+            <div class="pane-header" style="background: rgba(0,255,157,0.1); color:#fff;">GLOBAL SATELLITE TRACKING <span>GEO_INT: ACTIVE</span></div>
             <div id="map"></div>
         </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; height: 250px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; height: 260px;">
             <div class="pane">
-                <div class="pane-header">NETWORK SIGNAL RADAR</div>
+                <div class="pane-header">SIGNAL RADAR (5GHZ)</div>
                 <div class="radar-container">
-                    <div class="radar-circle" style="width:50px; height:50px;"></div>
-                    <div class="radar-circle" style="width:100px; height:100px;"></div>
-                    <div class="radar-circle" style="width:150px; height:150px;"></div>
+                    <div class="radar-circle" style="width:60px; height:60px;"></div>
+                    <div class="radar-circle" style="width:120px; height:120px;"></div>
+                    <div class="radar-circle" style="width:180px; height:180px;"></div>
                     <div class="radar-sweep"></div>
                     <div id="radar-dots"></div>
                 </div>
             </div>
             <div class="pane">
-                <div class="pane-header">BITSTREAM DECRYPTION (AES-256)</div>
+                <div class="pane-header">MEMORY HEX DUMP</div>
                 <div class="decrypt-box" id="decryption-stream">
-                    <!-- Brute force sim -->
-                </div>
+                    </div>
             </div>
         </div>
     </div>
 
-    <!-- Right: Logs and Analytics -->
     <div class="pane">
-        <div class="pane-header">SYSTEM COMMAND LOGS <span>RAW_FEED</span></div>
+        <div class="pane-header">SYSTEM TERMINAL <span>ROOT@FADI-C2:~#</span></div>
         <div class="console" id="log-console">
-            <!-- Logs -->
-        </div>
-        <div class="pane" style="height: 200px; border:none; border-top: 1px solid var(--border)">
-            <div class="pane-header">IO_TRAFFIC_ANALYSIS</div>
-            <canvas id="trafficChart" style="padding:10px;"></canvas>
+            </div>
+        <div class="pane" style="height: 220px; border:none; border-top: 1px solid var(--border)">
+            <div class="pane-header">NETWORK I/O TRAFFIC (MB/s)</div>
+            <div style="padding:10px; height:100%; width:100%;">
+                <canvas id="trafficChart"></canvas>
+            </div>
         </div>
     </div>
 </div>
 
 <script>
-    // --- Map Initialization ---
-    // استخدام خريطة داكنة لتبدو احترافية
-    const map = L.map('map', {zoomControl: false, attributionControl: false}).setView([20, 0], 2);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+    // --- Map Initialization (Tactical Dark Mode) ---
+    const map = L.map('map', {zoomControl: false, attributionControl: false}).setView([25, 30], 3);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png').addTo(map);
+
+    // مركز العمليات (صنعاء مثلاً)
+    const hq = [15.3694, 44.1910]; 
+    L.circleMarker(hq, { radius: 8, color: '#ff2a2a', fillColor: '#ff2a2a', fillOpacity: 1 }).addTo(map).bindTooltip("HQ: FADI-MAIN");
 
     const locations = [
-        {lat: 55.75, lng: 37.61, city: "Moscow"},
-        {lat: 40.71, lng: -74.00, city: "New York"},
-        {lat: 35.68, lng: 139.65, city: "Tokyo"},
-        {lat: 24.71, lng: 46.67, city: "Riyadh"},
-        {lat: 51.50, lng: -0.12, city: "London"}
+        {lat: 55.75, lng: 37.61, city: "Moscow", ip: "109.252.14.2"},
+        {lat: 40.71, lng: -74.00, city: "New York", ip: "198.51.100.3"},
+        {lat: 35.68, lng: 139.65, city: "Tokyo", ip: "203.0.113.8"},
+        {lat: 51.50, lng: -0.12, city: "London", ip: "82.165.2.11"},
+        {lat: 39.90, lng: 116.40, city: "Beijing", ip: "114.250.3.1"}
     ];
 
     locations.forEach(loc => {
+        // رسم الأهداف
         L.circleMarker([loc.lat, loc.lng], {
-            radius: 5,
-            color: '#00ff9d',
-            fillOpacity: 0.8
-        }).addTo(map).bindTooltip(loc.city);
+            radius: 5, color: '#00ff9d', fillOpacity: 0.8
+        }).addTo(map).bindTooltip(`TARGET: ${loc.city} <br> IP: ${loc.ip}`);
+
+        // رسم خطوط التتبع (Traceroutes) من المركز للأهداف
+        const latlngs = [hq, [loc.lat, loc.lng]];
+        L.polyline(latlngs, {color: 'rgba(0, 255, 157, 0.3)', weight: 1, dashArray: '5, 5'}).addTo(map);
     });
 
     // --- Data Generators ---
@@ -256,105 +344,156 @@
     const logConsole = document.getElementById('log-console');
     const decryptBox = document.getElementById('decryption-stream');
 
-    function createTarget(ip, os) {
+    function createTarget(ip, os, status) {
         const div = document.createElement('div');
         div.className = 'target-card';
+        div.onclick = () => addLog(`Scanning target ${ip}... Port 445 OPEN.`, 'warn');
         div.innerHTML = `
-            <div style="display:flex; justify-content:space-between">
-                <span>IP: ${ip}</span>
-                <span style="color:#8b949e">${os}</span>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span style="font-weight:bold; color:#fff;">IP: ${ip}</span>
+                <span style="color:${status === 'ROOTED' ? 'var(--danger)' : 'var(--primary)'}">${status}</span>
             </div>
+            <div style="color:#8b949e; font-size:10px;">OS: ${os} | PING: ${Math.floor(Math.random()*150)+10}ms</div>
             <div class="progress-mini"><div class="progress-inner" style="width:${Math.random()*100}%"></div></div>
         `;
         targetsList.appendChild(div);
     }
 
-    const ips = ["192.168.1.45", "45.33.22.11", "89.208.24.102", "103.44.1.8", "172.16.0.4"];
-    ips.forEach(ip => createTarget(ip, "Linux 5.4"));
+    const targetsData = [
+        {ip: "192.168.1.45", os: "Linux Kernel 5.4", status: "CONNECTED"},
+        {ip: "10.0.0.8", os: "Windows Server 2019", status: "ROOTED"},
+        {ip: "89.208.24.102", os: "Ubuntu 20.04 LTS", status: "BACKDOOR_ACTIVE"},
+        {ip: "172.16.0.4", os: "Cisco IOS", status: "BYPASSED"},
+        {ip: "45.33.22.11", os: "Android 13", status: "CONNECTED"}
+    ];
+    targetsData.forEach(t => createTarget(t.ip, t.os, t.status));
 
-    function addLog(msg) {
+    function addLog(msg, type = 'info') {
         const div = document.createElement('div');
-        div.className = 'log-entry';
-        div.innerHTML = `<span class="ts">[${new Date().toLocaleTimeString()}]</span> ${msg}`;
-        logConsole.prepend(div);
-        if(logConsole.childElementCount > 50) logConsole.lastChild.remove();
+        div.className = `log-entry ${type === 'warn' ? 'log-warn' : type === 'crit' ? 'log-crit' : ''}`;
+        div.innerHTML = `<span class="ts">[${new Date().toLocaleTimeString('en-US', {hour12:false})}]</span> ${msg}`;
+        logConsole.appendChild(div);
+        logConsole.scrollTop = logConsole.scrollHeight; // Auto-scroll
+        if(logConsole.childElementCount > 50) logConsole.firstChild.remove();
     }
 
-    // --- Brute Force Animation ---
-    const chars = "ABCDEF0123456789";
+    // --- Memory Hex Dump Animation ---
+    const hexChars = "0123456789ABCDEF";
     setInterval(() => {
-        let line = "";
-        for(let i=0; i<16; i++) {
-            line += chars[Math.floor(Math.random()*chars.length)];
+        let hex = ""; let ascii = "";
+        for(let i=0; i<8; i++) {
+            let byte1 = hexChars[Math.floor(Math.random()*16)];
+            let byte2 = hexChars[Math.floor(Math.random()*16)];
+            hex += byte1 + byte2 + " ";
+            ascii += Math.random() > 0.5 ? String.fromCharCode(Math.floor(Math.random() * 26) + 65) : ".";
         }
         const div = document.createElement('div');
         div.className = 'hash-line';
-        div.innerHTML = `<span>ADDR_${Math.floor(Math.random()*9000)}</span> <span class="hash-char">${line}</span>`;
+        const memAddr = "0x" + Math.floor(Math.random()*9999999).toString(16).toUpperCase().padStart(8, '0');
+        div.innerHTML = `<span style="color:#8b949e">${memAddr}</span> <span>${hex}</span> <span class="hash-char">${ascii}</span>`;
         decryptBox.prepend(div);
-        if(decryptBox.childElementCount > 15) decryptBox.lastChild.remove();
-    }, 150);
+        if(decryptBox.childElementCount > 10) decryptBox.lastChild.remove();
+    }, 100);
 
-    // --- Radar Dots ---
+    // --- Radar Targets ---
     const radarDots = document.getElementById('radar-dots');
     setInterval(() => {
         radarDots.innerHTML = '';
-        for(let i=0; i<3; i++) {
+        let numTargets = Math.floor(Math.random() * 4) + 1;
+        for(let i=0; i<numTargets; i++) {
             const dot = document.createElement('div');
-            dot.style.position = 'absolute';
-            dot.style.width = '4px';
-            dot.style.height = '4px';
-            dot.style.background = '#00ff9d';
-            dot.style.borderRadius = '50%';
-            dot.style.left = Math.random() * 100 + '%';
-            dot.style.top = Math.random() * 100 + '%';
-            dot.style.boxShadow = '0 0 10px #00ff9d';
+            dot.className = 'radar-target';
+            dot.style.left = (Math.random() * 80 + 10) + '%';
+            dot.style.top = (Math.random() * 80 + 10) + '%';
             radarDots.appendChild(dot);
         }
-    }, 2000);
+    }, 2500);
 
-    // --- Traffic Chart ---
+    // --- Advanced Dual Traffic Chart ---
     const ctx = document.getElementById('trafficChart').getContext('2d');
     const chart = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: Array(20).fill(''),
-            datasets: [{
-                data: Array(20).fill(0),
-                borderColor: '#00ff9d',
-                borderWidth: 1,
-                tension: 0.4,
-                pointRadius: 0
-            }]
+            labels: Array(25).fill(''),
+            datasets: [
+                {
+                    label: 'TX (Upload)',
+                    data: Array(25).fill(0),
+                    borderColor: '#00ff9d',
+                    backgroundColor: 'rgba(0, 255, 157, 0.1)',
+                    borderWidth: 1.5,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0
+                },
+                {
+                    label: 'RX (Download)',
+                    data: Array(25).fill(0),
+                    borderColor: '#ff2a2a',
+                    backgroundColor: 'rgba(255, 42, 42, 0.1)',
+                    borderWidth: 1.5,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0
+                }
+            ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: false,
             plugins: { legend: { display: false } },
-            scales: { x: { display: false }, y: { display: false, min: 0, max: 100 } }
+            scales: { 
+                x: { display: false }, 
+                y: { display: true, min: 0, max: 100, ticks: {color: '#555', font: {size: 9}}, grid: {color: '#111'} } 
+            }
         }
     });
 
+    // تحديث الرسم البياني كل ثانية
     setInterval(() => {
         chart.data.datasets[0].data.shift();
-        chart.data.datasets[0].data.push(Math.random() * 100);
-        chart.update('none');
+        chart.data.datasets[0].data.push(Math.floor(Math.random() * 40) + 10); // TX Data
+        
+        chart.data.datasets[1].data.shift();
+        chart.data.datasets[1].data.push(Math.floor(Math.random() * 60) + 30); // RX Data
+        
+        chart.update();
     }, 1000);
 
-    // --- UI Interactions ---
+    // --- UI Interactions & Logic ---
     function generatePayload() {
-        addLog("COMPILING MALICIOUS STAGER...");
-        setTimeout(() => addLog("OBFUSCATION COMPLETE: 128-BIT POLYMORPHIC"), 800);
-        setTimeout(() => addLog("INJECTING VIA SMB EXPLOIT..."), 1500);
-        setTimeout(() => addLog("SUCCESS: CALLBACK RECEIVED FROM 45.33.22.11", "warn"), 2500);
+        const payload = document.getElementById('payload-type').value;
+        addLog(`[ACTION] COMPILING ${payload}...`, 'warn');
+        setTimeout(() => addLog(">> APPLYING OBFUSCATION: 128-BIT POLYMORPHIC ENGINE"), 800);
+        setTimeout(() => addLog(">> INJECTING VIA SMB VULNERABILITY (CVE-2026-X)..."), 1800);
+        setTimeout(() => addLog(`[CRITICAL] SUCCESS: REVERSE SHELL ESTABLISHED FROM RANDOM NODE`, "crit"), 3000);
+        
+        // تغيير عداد العقد
+        setTimeout(() => {
+            let nodes = document.getElementById('node-count');
+            nodes.innerText = (parseInt(nodes.innerText.replace(',','')) + 1).toLocaleString();
+        }, 3000);
     }
 
+    // تحديث الوقت واللوق العشوائي
     setInterval(() => {
         document.getElementById('clock').innerText = new Date().toISOString().split('T')[1].split('.')[0] + " UTC";
-        if(Math.random() > 0.8) addLog("Incoming packet from node " + Math.floor(Math.random()*255) + ".x.x.x");
+        if(Math.random() > 0.85) {
+            const fakeIps = ["10.0.0.12", "192.168.1.100", "45.22.11.9", "8.8.8.8"];
+            const actions = ["Ping request from", "Blocked unauthorized access from", "Data packet intercepted from"];
+            let ip = fakeIps[Math.floor(Math.random()*fakeIps.length)];
+            let act = actions[Math.floor(Math.random()*actions.length)];
+            addLog(`${act} ${ip}`);
+        }
     }, 1000);
 
-    addLog("FADI_C2 TERMINAL INITIALIZED.");
-    addLog("READY FOR COMMANDS.");
+    // Startup Sequence
+    setTimeout(() => addLog("BOOT SEQUENCE INITIATED..."), 200);
+    setTimeout(() => addLog("MOUNTING ENCRYPTED VOLUMES... OK"), 600);
+    setTimeout(() => addLog("CONNECTING TO FADI SECURE PROXY NETWORK... OK", "warn"), 1200);
+    setTimeout(() => addLog("FADI_C2 TACTICAL TERMINAL ONLINE. AWAITING ORDERS.", "crit"), 1800);
+
 </script>
 
 </body>
