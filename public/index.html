@@ -1,652 +1,500 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام المسح والتعرف على الوجوه ثلاثي الأبعاد 3D</title>
-    <!-- خط تجوال العربي -->
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>FADI OPERATIONS | TACTICAL C2</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --primary: #00ff9d;
+            --primary-glow: rgba(0, 255, 157, 0.4);
+            --bg: #030507;
+            --panel: #0a0e14;
+            --border: #1f2937;
+            --danger: #ff2a2a;
+            --warning: #ffb800;
+            --font: 'Share Tech Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
-            font-family: 'Tajawal', sans-serif;
-            background-color: #060913;
-            color: #f8fafc;
-            overflow-x: hidden;
+            background-color: var(--bg);
+            color: var(--primary);
+            font-family: var(--font);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            text-transform: uppercase;
         }
-        .cyber-border {
-            box-shadow: 0 0 35px rgba(6, 182, 212, 0.15);
-            border: 1px solid rgba(6, 182, 212, 0.3);
-        }
-        .cyber-border.recognized {
-            box-shadow: 0 0 45px rgba(16, 185, 129, 0.35);
-            border-color: rgba(16, 185, 129, 0.8);
-        }
-        .scanline {
-            background: linear-gradient(
-                to bottom,
-                rgba(255,255,255,0) 50%,
-                rgba(6, 182, 212, 0.04) 50%
-            );
-            background-size: 100% 4px;
+
+        /* تأثير الشاشة القديمة (CRT Scanlines) */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999;
+            background-size: 100% 2px, 3px 100%;
             pointer-events: none;
+        }
+
+        /* Top Status Bar */
+        .status-header {
+            height: 40px;
+            background: #05070a;
+            border-bottom: 1px solid var(--primary);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 14px;
+            justify-content: space-between;
+            box-shadow: 0 0 10px var(--primary-glow);
+            z-index: 10;
+        }
+
+        .glitch-text {
+            text-shadow: 0 0 5px var(--danger);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Layout Grid */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 350px 1fr 400px;
+            grid-template-rows: 1fr 280px;
+            flex: 1;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg);
+        }
+
+        .pane {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .pane-header {
+            background: #0f141c;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            color: #b0c4de;
+            letter-spacing: 1px;
+        }
+
+        /* Map Section */
+        #map { height: 100%; width: 100%; background: #000 !important; z-index: 1;}
+
+        /* Decryption Visualizer */
+        .decrypt-box {
+            padding: 10px;
+            font-size: 13px;
+            overflow: hidden;
+            background: #020304;
+            flex: 1;
+        }
+
+        .hash-line {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #1a2332;
+            padding: 3px 0;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .hash-char { color: var(--danger); text-shadow: 0 0 5px red; }
+
+        /* Radar View */
+        .radar-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: repeating-radial-gradient(circle, #020304 0, #0a0e14 20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radar-circle {
+            position: absolute;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0,255,157,0.1);
+        }
+
+        .radar-sweep {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: conic-gradient(from 0deg, var(--primary-glow) 0%, transparent 60%);
+            border-radius: 50%;
+            animation: sweep 3s linear infinite;
+        }
+
+        @keyframes sweep {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .radar-target {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--danger);
+            border-radius: 50%;
+            box-shadow: 0 0 10px red;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Logs Console */
+        .console {
+            background: #020304;
+            padding: 10px;
+            font-size: 12px;
+            overflow-y: auto;
+            flex: 1;
+            color: #d1d5db;
+        }
+
+        .log-entry { 
+            margin-bottom: 5px; 
+            border-left: 2px solid var(--primary); 
+            padding-left: 10px; 
+            line-height: 1.4;
+        }
+        
+        .ts { color: #58a6ff; margin-right: 8px; }
+        .log-warn { color: var(--warning); border-left-color: var(--warning); }
+        .log-crit { color: var(--danger); border-left-color: var(--danger); font-weight: bold; }
+
+        /* Targets List */
+        .target-card {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .target-card:hover { 
+            background: rgba(0, 255, 157, 0.1); 
+            cursor: crosshair; 
+            border-left: 3px solid var(--primary);
+        }
+
+        .progress-mini {
+            height: 4px;
+            background: #111;
+            margin-top: 8px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-inner { height: 100%; background: var(--primary); box-shadow: 0 0 5px var(--primary); transition: width 0.5s; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        .btn-inject {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            font-size: 12px;
+            padding: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .btn-inject:hover {
+            background: var(--danger);
+            color: #000;
+            box-shadow: 0 0 15px red;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between p-4 md:p-6">
+<body>
 
-    <!-- الشريط العلوي -->
-    <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-slate-800">
-        <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+<div class="status-header">
+    <div>
+        <span class="glitch-text">● SYS-ADMIN: FADI</span> | 
+        ID: C2-GHOST-99 | 
+        UPLINK: ENCRYPTED-AES-256 | 
+        ACTIVE NODES: <span id="node-count">1,429</span>
+    </div>
+    <div id="clock" style="color: #fff; text-shadow: 0 0 5px #fff;">00:00:00 UTC</div>
+</div>
+
+<div class="grid-container">
+    <div class="pane">
+        <div class="pane-header">INFILTRATION TARGETS <span style="color:var(--primary)">[ONLINE]</span></div>
+        <div id="targets-list" style="overflow-y:auto; flex:1;">
             </div>
-            <div>
-                <h1 class="text-xl md:text-2xl font-bold text-white tracking-wide">نظام البصمة الوجهية ثلاثي الأبعاد (3D)</h1>
-                <p class="text-xs text-cyan-400">تشكيل الوجه بـ 468 نقطة • تسجيل الهويات • استرجاع البيانات تلقائياً</p>
+        <div class="pane" style="height: 160px; border:none; border-top: 1px solid var(--border)">
+            <div class="pane-header" style="color:var(--danger)">PAYLOAD DEPLOYMENT</div>
+            <div style="padding:15px; display:flex; flex-direction:column; gap:10px;">
+                <select id="payload-type" style="background:#020304; color:var(--primary); border:1px solid var(--border); font-family:var(--font); font-size:12px; padding:6px; outline:none;">
+                    <option>WORM_PROPAGATOR_V2</option>
+                    <option>RANSOM_ENCRYPTOR_X</option>
+                    <option>SILENT_KEYLOGGER_SYS</option>
+                    <option>ROOTKIT_ZERO_DAY</option>
+                </select>
+                <button class="btn-inject" onclick="generatePayload()">EXECUTE PAYLOAD</button>
             </div>
         </div>
+    </div>
 
-        <div class="flex items-center gap-3">
-            <div id="aiStatusBadge" class="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs md:text-sm font-medium">
-                <span id="aiStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                <span id="aiStatusText">جاري تحميل محرك الذكاء الاصطناعي...</span>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="pane" style="flex:1; border: 1px solid var(--primary); box-shadow: 0 0 15px rgba(0,255,157,0.1);">
+            <div class="pane-header" style="background: rgba(0,255,157,0.1); color:#fff;">GLOBAL SATELLITE TRACKING <span>GEO_INT: ACTIVE</span></div>
+            <div id="map"></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; height: 260px;">
+            <div class="pane">
+                <div class="pane-header">SIGNAL RADAR (5GHZ)</div>
+                <div class="radar-container">
+                    <div class="radar-circle" style="width:60px; height:60px;"></div>
+                    <div class="radar-circle" style="width:120px; height:120px;"></div>
+                    <div class="radar-circle" style="width:180px; height:180px;"></div>
+                    <div class="radar-sweep"></div>
+                    <div id="radar-dots"></div>
+                </div>
+            </div>
+            <div class="pane">
+                <div class="pane-header">MEMORY HEX DUMP</div>
+                <div class="decrypt-box" id="decryption-stream">
+                    </div>
             </div>
         </div>
-    </header>
+    </div>
 
-    <!-- المحتوى الرئيسي -->
-    <main class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 my-6 flex-grow">
+    <div class="pane">
+        <div class="pane-header">SYSTEM TERMINAL <span>ROOT@FADI-C2:~#</span></div>
+        <div class="console" id="log-console">
+            </div>
+        <div class="pane" style="height: 220px; border:none; border-top: 1px solid var(--border)">
+            <div class="pane-header">NETWORK I/O TRAFFIC (MB/s)</div>
+            <div style="padding:10px; height:100%; width:100%;">
+                <canvas id="trafficChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Map Initialization (Tactical Dark Mode) ---
+    const map = L.map('map', {zoomControl: false, attributionControl: false}).setView([25, 30], 3);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png').addTo(map);
+
+    // مركز العمليات (صنعاء مثلاً)
+    const hq = [15.3694, 44.1910]; 
+    L.circleMarker(hq, { radius: 8, color: '#ff2a2a', fillColor: '#ff2a2a', fillOpacity: 1 }).addTo(map).bindTooltip("HQ: FADI-MAIN");
+
+    const locations = [
+        {lat: 55.75, lng: 37.61, city: "Moscow", ip: "109.252.14.2"},
+        {lat: 40.71, lng: -74.00, city: "New York", ip: "198.51.100.3"},
+        {lat: 35.68, lng: 139.65, city: "Tokyo", ip: "203.0.113.8"},
+        {lat: 51.50, lng: -0.12, city: "London", ip: "82.165.2.11"},
+        {lat: 39.90, lng: 116.40, city: "Beijing", ip: "114.250.3.1"}
+    ];
+
+    locations.forEach(loc => {
+        // رسم الأهداف
+        L.circleMarker([loc.lat, loc.lng], {
+            radius: 5, color: '#00ff9d', fillOpacity: 0.8
+        }).addTo(map).bindTooltip(`TARGET: ${loc.city} <br> IP: ${loc.ip}`);
+
+        // رسم خطوط التتبع (Traceroutes) من المركز للأهداف
+        const latlngs = [hq, [loc.lat, loc.lng]];
+        L.polyline(latlngs, {color: 'rgba(0, 255, 157, 0.3)', weight: 1, dashArray: '5, 5'}).addTo(map);
+    });
+
+    // --- Data Generators ---
+    const targetsList = document.getElementById('targets-list');
+    const logConsole = document.getElementById('log-console');
+    const decryptBox = document.getElementById('decryption-stream');
+
+    function createTarget(ip, os, status) {
+        const div = document.createElement('div');
+        div.className = 'target-card';
+        div.onclick = () => addLog(`Scanning target ${ip}... Port 445 OPEN.`, 'warn');
+        div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span style="font-weight:bold; color:#fff;">IP: ${ip}</span>
+                <span style="color:${status === 'ROOTED' ? 'var(--danger)' : 'var(--primary)'}">${status}</span>
+            </div>
+            <div style="color:#8b949e; font-size:10px;">OS: ${os} | PING: ${Math.floor(Math.random()*150)+10}ms</div>
+            <div class="progress-mini"><div class="progress-inner" style="width:${Math.random()*100}%"></div></div>
+        `;
+        targetsList.appendChild(div);
+    }
+
+    const targetsData = [
+        {ip: "192.168.1.45", os: "Linux Kernel 5.4", status: "CONNECTED"},
+        {ip: "10.0.0.8", os: "Windows Server 2019", status: "ROOTED"},
+        {ip: "89.208.24.102", os: "Ubuntu 20.04 LTS", status: "BACKDOOR_ACTIVE"},
+        {ip: "172.16.0.4", os: "Cisco IOS", status: "BYPASSED"},
+        {ip: "45.33.22.11", os: "Android 13", status: "CONNECTED"}
+    ];
+    targetsData.forEach(t => createTarget(t.ip, t.os, t.status));
+
+    function addLog(msg, type = 'info') {
+        const div = document.createElement('div');
+        div.className = `log-entry ${type === 'warn' ? 'log-warn' : type === 'crit' ? 'log-crit' : ''}`;
+        div.innerHTML = `<span class="ts">[${new Date().toLocaleTimeString('en-US', {hour12:false})}]</span> ${msg}`;
+        logConsole.appendChild(div);
+        logConsole.scrollTop = logConsole.scrollHeight; // Auto-scroll
+        if(logConsole.childElementCount > 50) logConsole.firstChild.remove();
+    }
+
+    // --- Memory Hex Dump Animation ---
+    const hexChars = "0123456789ABCDEF";
+    setInterval(() => {
+        let hex = ""; let ascii = "";
+        for(let i=0; i<8; i++) {
+            let byte1 = hexChars[Math.floor(Math.random()*16)];
+            let byte2 = hexChars[Math.floor(Math.random()*16)];
+            hex += byte1 + byte2 + " ";
+            ascii += Math.random() > 0.5 ? String.fromCharCode(Math.floor(Math.random() * 26) + 65) : ".";
+        }
+        const div = document.createElement('div');
+        div.className = 'hash-line';
+        const memAddr = "0x" + Math.floor(Math.random()*9999999).toString(16).toUpperCase().padStart(8, '0');
+        div.innerHTML = `<span style="color:#8b949e">${memAddr}</span> <span>${hex}</span> <span class="hash-char">${ascii}</span>`;
+        decryptBox.prepend(div);
+        if(decryptBox.childElementCount > 10) decryptBox.lastChild.remove();
+    }, 100);
+
+    // --- Radar Targets ---
+    const radarDots = document.getElementById('radar-dots');
+    setInterval(() => {
+        radarDots.innerHTML = '';
+        let numTargets = Math.floor(Math.random() * 4) + 1;
+        for(let i=0; i<numTargets; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'radar-target';
+            dot.style.left = (Math.random() * 80 + 10) + '%';
+            dot.style.top = (Math.random() * 80 + 10) + '%';
+            radarDots.appendChild(dot);
+        }
+    }, 2500);
+
+    // --- Advanced Dual Traffic Chart ---
+    const ctx = document.getElementById('trafficChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: Array(25).fill(''),
+            datasets: [
+                {
+                    label: 'TX (Upload)',
+                    data: Array(25).fill(0),
+                    borderColor: '#00ff9d',
+                    backgroundColor: 'rgba(0, 255, 157, 0.1)',
+                    borderWidth: 1.5,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0
+                },
+                {
+                    label: 'RX (Download)',
+                    data: Array(25).fill(0),
+                    borderColor: '#ff2a2a',
+                    backgroundColor: 'rgba(255, 42, 42, 0.1)',
+                    borderWidth: 1.5,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: { legend: { display: false } },
+            scales: { 
+                x: { display: false }, 
+                y: { display: true, min: 0, max: 100, ticks: {color: '#555', font: {size: 9}}, grid: {color: '#111'} } 
+            }
+        }
+    });
+
+    // تحديث الرسم البياني كل ثانية
+    setInterval(() => {
+        chart.data.datasets[0].data.shift();
+        chart.data.datasets[0].data.push(Math.floor(Math.random() * 40) + 10); // TX Data
         
-        <!-- شاشة الكاميرا والمسح ثلاثي الأبعاد -->
-        <div class="lg:col-span-2 flex flex-col gap-4">
-            <div id="cameraContainer" class="relative w-full aspect-video bg-slate-950 rounded-2xl overflow-hidden cyber-border transition-all duration-300 flex items-center justify-center">
-                
-                <video id="videoElement" class="hidden" autoplay playsinline muted></video>
-                <canvas id="outputCanvas" class="w-full h-full object-cover hidden"></canvas>
-                
-                <div class="absolute inset-0 scanline z-10"></div>
+        chart.data.datasets[1].data.shift();
+        chart.data.datasets[1].data.push(Math.floor(Math.random() * 60) + 30); // RX Data
+        
+        chart.update();
+    }, 1000);
 
-                <!-- شاشة البداية -->
-                <div id="placeholderScreen" class="z-20 flex flex-col items-center text-center p-6 max-w-md">
-                    <div class="w-20 h-20 rounded-full bg-cyan-950/60 border border-cyan-500/40 flex items-center justify-center mb-4 text-cyan-400 shadow-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-                        </svg>
-                    </div>
-                    <h2 class="text-xl font-bold text-white mb-2">الماسح الحيوي ثلاثي الأبعاد جاهز</h2>
-                    <p class="text-sm text-slate-400 mb-6">قم بتشغيل الكاميرا لمسح ملامح الوجه بأبعادها الثلاثة، تسجيل الأشخاص في قاعدة البيانات، والتعرف عليهم تلقائياً.</p>
-                    <button id="startBtnMain" disabled class="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-bold rounded-xl shadow-lg shadow-cyan-600/20 transition-all flex items-center gap-2 cursor-pointer">
-                        <span>انتظر اكتمال التحميل...</span>
-                    </button>
-                </div>
+    // --- UI Interactions & Logic ---
+    function generatePayload() {
+        const payload = document.getElementById('payload-type').value;
+        addLog(`[ACTION] COMPILING ${payload}...`, 'warn');
+        setTimeout(() => addLog(">> APPLYING OBFUSCATION: 128-BIT POLYMORPHIC ENGINE"), 800);
+        setTimeout(() => addLog(">> INJECTING VIA SMB VULNERABILITY (CVE-2026-X)..."), 1800);
+        setTimeout(() => addLog(`[CRITICAL] SUCCESS: REVERSE SHELL ESTABLISHED FROM RANDOM NODE`, "crit"), 3000);
+        
+        // تغيير عداد العقد
+        setTimeout(() => {
+            let nodes = document.getElementById('node-count');
+            nodes.innerText = (parseInt(nodes.innerText.replace(',','')) + 1).toLocaleString();
+        }, 3000);
+    }
 
-                <!-- رسالة خطأ -->
-                <div id="errorBox" class="hidden z-30 absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
-                    <h3 class="text-lg font-bold text-red-400 mb-2">تعذر تشغيل الكاميرا</h3>
-                    <p id="errorMessage" class="text-sm text-slate-300 max-w-md mb-4">يرجى السماح للمتصفح بالوصول إلى الكاميرا.</p>
-                    <button id="retryBtn" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-sm">إعادة المحاولة</button>
-                </div>
-
-                <!-- معلومات HUD أعلى الشاشة -->
-                <div id="hudOverlay" class="hidden absolute top-4 left-4 right-4 z-20 flex justify-between items-start pointer-events-none">
-                    <div class="bg-slate-950/75 backdrop-blur-md px-3.5 py-2 rounded-xl border border-cyan-500/30 text-xs font-mono text-cyan-400">
-                        <div>3D MESH: <span class="text-white font-bold">468 PTS</span></div>
-                        <div class="text-slate-400 mt-0.5">الوجوه المرصودة: <span id="faceCount" class="text-emerald-400 font-bold">0</span></div>
-                    </div>
-                    
-                    <div id="recognitionBanner" class="hidden bg-emerald-600/90 backdrop-blur-md px-4 py-2 rounded-xl border border-emerald-400 text-xs font-bold text-white shadow-lg">
-                        ✓ تم التعرف على الهوية!
-                    </div>
-                </div>
-            </div>
-
-            <!-- شريط التحكم السريع -->
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
-                <div class="flex items-center gap-2">
-                    <button id="toggleCamBtn" disabled class="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-bold rounded-xl text-sm transition cursor-pointer">
-                        تشغيل الكاميرا
-                    </button>
-                    <button id="switchCamBtn" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium rounded-xl text-sm transition cursor-pointer">
-                        🔄 قلب الكاميرا
-                    </button>
-                </div>
-
-                <!-- خيارات عرض الشبكة 3D -->
-                <div class="flex items-center gap-2">
-                    <select id="meshStyleSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2.5 outline-none cursor-pointer">
-                        <option value="full">شبكة 3D كاملة + ملامح</option>
-                        <option value="contours">تحديد الملامح والإطار فقط</option>
-                        <option value="points">نقاط ثلاثية الأبعاد (Matrix)</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- لوحة تسجيل الوجه وقاعدة البيانات -->
-        <div class="flex flex-col gap-4 bg-slate-900/90 p-5 rounded-2xl border border-slate-800 h-fit">
-            
-            <!-- قسم تسجيل وجه جديد -->
-            <div class="border-b border-slate-800 pb-4">
-                <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
-                    <span class="text-cyan-400">👤</span> تسجيل بصمة وجه جديدة
-                </h2>
-                <p class="text-xs text-slate-400 mb-3">وجه الكاميرا نحو الشخص، أدخل بياناته، ثم اضغط حفظ لتسجيل أبعاد وجهه.</p>
-
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">اسم الشخص الكامل *</label>
-                        <input type="text" id="personName" placeholder="مثال: أحمد محمد" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">البيانات / الصفة / الملاحظات</label>
-                        <input type="text" id="personRole" placeholder="مثال: مدير النظام - رقم 104" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                    </div>
-
-                    <button id="registerFaceBtn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
-                        <span>💾 التقاط وحفظ البصمة 3D</span>
-                    </button>
-
-                    <!-- رسالة تأكيد أو تنبيه مخصصة -->
-                    <div id="toastMsg" class="hidden text-xs text-center py-2 px-3 rounded-lg font-medium"></div>
-                </div>
-            </div>
-
-            <!-- قائمة الأشخاص المسجلين -->
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-sm font-bold text-slate-200">قاعدة البيانات المسجلة (<span id="savedCount">0</span>)</span>
-                    <button id="clearDbBtn" class="text-xs text-slate-500 hover:text-red-400 transition cursor-pointer">مسح الكل</button>
-                </div>
-
-                <div id="savedFacesList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                    <!-- ستظهر البطاقات هنا -->
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <!-- تذييل -->
-    <footer class="w-full max-w-6xl mx-auto text-center text-xs text-slate-500 py-2">
-        يتم حفظ بصمات الوجوه والبيانات محلياً داخل متصفحك بأمان تام دون رفع أي صور للسحابة 🔒
-    </footer>
-
-    <!-- استيراد محرك MediaPipe Vision للذكاء الاصطناعي -->
-    <script type="module">
-        import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3";
-
-        // عناصر الواجهة
-        const video = document.getElementById('videoElement');
-        const canvas = document.getElementById('outputCanvas');
-        const ctx = canvas.getContext('2d');
-        const startBtnMain = document.getElementById('startBtnMain');
-        const toggleCamBtn = document.getElementById('toggleCamBtn');
-
-        // متغيرات الذكاء الاصطناعي والكاميرا
-        let faceLandmarker = null;
-        let isRunning = false;
-        let stream = null;
-        let facingMode = 'user';
-        let lastVideoTime = -1;
-        let currentDetectedFaces = []; // تخزين الوجوه المرصودة حالياً
-
-        // قاعدة البيانات المحلية للوجوه المسجلة
-        let registeredFaces = JSON.parse(localStorage.getItem('3d_faces_db') || '[]');
-
-        // خريطة توصيل ملامح الوجه الأساسية (العيون، الحواجب، الشفاه، إطار الوجه)
-        const FACE_CONTOURS = [
-            // إطار الوجه البيضاوي
-            [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109, 10],
-            // العين اليمنى
-            [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246, 33],
-            // العين اليسرى
-            [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398, 362],
-            // الشفاه الخارجية
-            [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185, 61],
-            // الأنف
-            [168, 6, 197, 195, 5, 4, 1, 19, 94, 2]
-        ];
-
-        // 1. تهيئة محرك MediaPipe Face Landmarker
-        async function initAI() {
-            try {
-                const vision = await FilesetResolver.forVisionTasks(
-                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
-                );
-                faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
-                    baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-                        delegate: "GPU"
-                    },
-                    outputFaceBlendshapes: false,
-                    runningMode: "VIDEO",
-                    numFaces: 3 // يدعم رصد حتى 3 وجوه في نفس الوقت
-                });
-
-                // تحديث الواجهة عند الجاهزية
-                document.getElementById('aiStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                document.getElementById('aiStatusText').textContent = 'محرك 3D جاهز للعمل';
-                
-                startBtnMain.disabled = false;
-                startBtnMain.innerHTML = '<span>🚀 تشغيل الكاميرا والمسح 3D</span>';
-                toggleCamBtn.disabled = false;
-
-            } catch (error) {
-                console.error("AI Init Error:", error);
-                document.getElementById('aiStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-                document.getElementById('aiStatusText').textContent = 'فشل تحميل المحرك (تأكد من الإنترنت)';
-            }
+    // تحديث الوقت واللوق العشوائي
+    setInterval(() => {
+        document.getElementById('clock').innerText = new Date().toISOString().split('T')[1].split('.')[0] + " UTC";
+        if(Math.random() > 0.85) {
+            const fakeIps = ["10.0.0.12", "192.168.1.100", "45.22.11.9", "8.8.8.8"];
+            const actions = ["Ping request from", "Blocked unauthorized access from", "Data packet intercepted from"];
+            let ip = fakeIps[Math.floor(Math.random()*fakeIps.length)];
+            let act = actions[Math.floor(Math.random()*actions.length)];
+            addLog(`${act} ${ip}`);
         }
+    }, 1000);
 
-        // 2. تشغيل الكاميرا
-        async function startCamera() {
-            if (!faceLandmarker) return;
-            document.getElementById('errorBox').classList.add('hidden');
+    // Startup Sequence
+    setTimeout(() => addLog("BOOT SEQUENCE INITIATED..."), 200);
+    setTimeout(() => addLog("MOUNTING ENCRYPTED VOLUMES... OK"), 600);
+    setTimeout(() => addLog("CONNECTING TO FADI SECURE PROXY NETWORK... OK", "warn"), 1200);
+    setTimeout(() => addLog("FADI_C2 TACTICAL TERMINAL ONLINE. AWAITING ORDERS.", "crit"), 1800);
 
-            try {
-                if (stream) {
-                    stream.getTracks().forEach(t => t.stop());
-                }
+</script>
 
-                stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
-                    audio: false
-                });
-
-                video.srcObject = stream;
-                await video.play();
-
-                canvas.width = video.videoWidth || 640;
-                canvas.height = video.videoHeight || 480;
-                isRunning = true;
-
-                document.getElementById('placeholderScreen').classList.add('hidden');
-                canvas.classList.remove('hidden');
-                document.getElementById('hudOverlay').classList.remove('hidden');
-
-                toggleCamBtn.textContent = 'إيقاف الكاميرا';
-                toggleCamBtn.classList.replace('bg-cyan-600', 'bg-red-600');
-                toggleCamBtn.classList.replace('hover:bg-cyan-500', 'hover:bg-red-500');
-
-                renderLoop();
-            } catch (err) {
-                document.getElementById('errorBox').classList.remove('hidden');
-                document.getElementById('errorMessage').textContent = 'تعذر الوصول للكاميرا: ' + err.message;
-            }
-        }
-
-        // إيقاف الكاميرا
-        function stopCamera() {
-            isRunning = false;
-            if (stream) {
-                stream.getTracks().forEach(t => t.stop());
-                stream = null;
-            }
-            canvas.classList.add('hidden');
-            document.getElementById('hudOverlay').classList.add('hidden');
-            document.getElementById('placeholderScreen').classList.remove('hidden');
-
-            toggleCamBtn.textContent = 'تشغيل الكاميرا';
-            toggleCamBtn.classList.replace('bg-red-600', 'bg-cyan-600');
-            toggleCamBtn.classList.replace('hover:bg-red-500', 'hover:bg-cyan-500');
-        }
-
-        // 3. حلقة المعالجة والرسم ثلاثي الأبعاد
-        function renderLoop() {
-            if (!isRunning) return;
-
-            const isMirrored = (facingMode === 'user');
-
-            // رسم الفيديو
-            ctx.save();
-            if (isMirrored) {
-                ctx.translate(canvas.width, 0);
-                ctx.scale(-1, 1);
-            }
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            ctx.restore();
-
-            // تحليل الوجوه عبر الذكاء الاصطناعي
-            if (video.currentTime !== lastVideoTime) {
-                lastVideoTime = video.currentTime;
-                const results = faceLandmarker.detectForVideo(video, performance.now());
-                
-                currentDetectedFaces = [];
-                let anyRecognized = false;
-
-                if (results.faceLandmarks && results.faceLandmarks.length > 0) {
-                    document.getElementById('faceCount').textContent = results.faceLandmarks.length;
-
-                    results.faceLandmarks.forEach((landmarks) => {
-                        // تحويل الإحداثيات لتتناسب مع وضع المرآة وأبعاد الشاشة
-                        const mappedLandmarks = landmarks.map(pt => ({
-                            x: (isMirrored ? (1 - pt.x) : pt.x) * canvas.width,
-                            y: pt.y * canvas.height,
-                            z: pt.z
-                        }));
-
-                        // استخراج البصمة الهندسية ثلاثية الأبعاد للوجه (مقاومة لتغير المسافة أو الدوران البسيط)
-                        const signature = extract3DFaceSignature(landmarks);
-                        currentDetectedFaces.push({ signature, landmarks: mappedLandmarks });
-
-                        // مطابقة الوجه مع قاعدة البيانات المسجلة
-                        const match = findBestMatch(signature);
-                        if (match) anyRecognized = true;
-
-                        // رسم الشبكة ثلاثية الأبعاد وبطاقة البيانات
-                        draw3DFaceMesh(mappedLandmarks, match);
-                    });
-                } else {
-                    document.getElementById('faceCount').textContent = '0';
-                }
-
-                // تحديث شارة التعرف العلوية
-                const container = document.getElementById('cameraContainer');
-                const banner = document.getElementById('recognitionBanner');
-                if (anyRecognized) {
-                    container.classList.add('recognized');
-                    banner.classList.remove('hidden');
-                } else {
-                    container.classList.remove('recognized');
-                    banner.classList.add('hidden');
-                }
-            }
-
-            requestAnimationFrame(renderLoop);
-        }
-
-        // 4. استخراج البصمة الهندسية ثلاثية الأبعاد للوجه (تعتمد على النسب بين ملامح الوجه وعمقها Z)
-        function extract3DFaceSignature(landmarks) {
-            // نقاط مرجعية ثابتة في الجمجمة (بين العينين، طرف الأنف، الذقن، الوجنتين، الجبهة)
-            const keyIndices = [
-                1, 4, 5, 6, 10, 152, // المحور العمودي (الجبهة، الأنف، الذقن)
-                33, 133, 362, 263,   // زوايا العينين
-                234, 454, 93, 323,   // عرض الوجه وعظام الوجنتين
-                61, 291, 0, 17,      // الفم والشفاه
-                70, 105, 336, 334    // الحواجب
-            ];
-
-            // حساب مركز الوجه وحجمه لتوحيد القياس (Normalization) مهما اقترب الشخص أو ابتعد
-            const noseTip = landmarks[1];
-            const leftCheek = landmarks[234];
-            const rightCheek = landmarks[454];
-            const faceWidth = Math.hypot(
-                rightCheek.x - leftCheek.x,
-                rightCheek.y - leftCheek.y,
-                rightCheek.z - leftCheek.z
-            ) || 0.1;
-
-            const features = [];
-            for (let idx of keyIndices) {
-                const pt = landmarks[idx];
-                // حساب الإحداثيات النسبية ثلاثية الأبعاد (X, Y, Z) بالنسبة لطرف الأنف وحجم الوجه
-                features.push((pt.x - noseTip.x) / faceWidth);
-                features.push((pt.y - noseTip.y) / faceWidth);
-                features.push((pt.z - noseTip.z) / faceWidth);
-            }
-            return features;
-        }
-
-        // مقارنة البصمة الحالية مع قاعدة البيانات
-        function findBestMatch(currentSig) {
-            if (registeredFaces.length === 0) return null;
-
-            let bestMatch = null;
-            let lowestDistance = Infinity;
-
-            for (let person of registeredFaces) {
-                let sumSq = 0;
-                for (let i = 0; i < currentSig.length; i++) {
-                    const diff = currentSig[i] - person.signature[i];
-                    sumSq += diff * diff;
-                }
-                const distance = Math.sqrt(sumSq / currentSig.length);
-
-                // عتبة التطابق (كلما قل الرقم زاد التطابق)
-                if (distance < 0.068 && distance < lowestDistance) {
-                    lowestDistance = distance;
-                    const confidence = Math.max(70, Math.min(99, Math.round((1 - distance * 5) * 100)));
-                    bestMatch = { ...person, confidence };
-                }
-            }
-            return bestMatch;
-        }
-
-        // 5. رسم المجسم ثلاثي الأبعاد وبطاقة الهوية على الوجه
-        function draw3DFaceMesh(pts, match) {
-            const style = document.getElementById('meshStyleSelect').value;
-            const primaryColor = match ? '#10b981' : '#06b6d4'; // أخضر إذا تم التعرف عليه، سماوي إذا كان غير مسجل
-
-            ctx.save();
-
-            // حساب حدود الوجه (Bounding Box)
-            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-            pts.forEach(p => {
-                if (p.x < minX) minX = p.x;
-                if (p.y < minY) minY = p.y;
-                if (p.x > maxX) maxX = p.x;
-                if (p.y > maxY) maxY = p.y;
-            });
-
-            // رسم خطوط الشبكة الهندسية 3D
-            if (style === 'full' || style === 'contours') {
-                ctx.strokeStyle = match ? 'rgba(16, 185, 129, 0.55)' : 'rgba(6, 182, 212, 0.45)';
-                ctx.lineWidth = 1.5;
-
-                FACE_CONTOURS.forEach(contour => {
-                    ctx.beginPath();
-                    contour.forEach((idx, i) => {
-                        const p = pts[idx];
-                        if (i === 0) ctx.moveTo(p.x, p.y);
-                        else ctx.lineTo(p.x, p.y);
-                    });
-                    ctx.stroke();
-                });
-
-                // إضافة خطوط ربط ثلاثية الأبعاد (تراسل العمق بين الأنف والوجنتين والجبهة)
-                if (style === 'full') {
-                    ctx.strokeStyle = match ? 'rgba(16, 185, 129, 0.22)' : 'rgba(6, 182, 212, 0.2)';
-                    ctx.lineWidth = 1;
-                    const webConnections = [
-                        [1, 33], [1, 263], [1, 61], [1, 291], [1, 234], [1, 454], [1, 152], [1, 10],
-                        [6, 33], [6, 263], [6, 10], [33, 234], [263, 454], [61, 234], [291, 454], [152, 61], [152, 291]
-                    ];
-                    ctx.beginPath();
-                    webConnections.forEach(([a, b]) => {
-                        ctx.moveTo(pts[a].x, pts[a].y);
-                        ctx.lineTo(pts[b].x, pts[b].y);
-                    });
-                    ctx.stroke();
-                }
-            }
-
-            // رسم النقاط الـ 468 ثلاثية الأبعاد (تتغير أحجامها حسب العمق Z لإعطاء إحساس 3D حقيقي)
-            if (style === 'full' || style === 'points') {
-                const step = style === 'points' ? 1 : 3;
-                for (let i = 0; i < pts.length; i += step) {
-                    const p = pts[i];
-                    // النقاط الأقرب للكاميرا (مثل الأنف) تكون أكبر وأكثر سطوعاً
-                    const depthSize = Math.max(1, 2.5 - (p.z * 18));
-                    ctx.fillStyle = primaryColor;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, depthSize, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-
-            // رسم زوايا إطار المسح حول الرأس
-            const pad = 18;
-            const bx = minX - pad, by = minY - pad;
-            const bw = (maxX - minX) + pad * 2, bh = (maxY - minY) + pad * 2;
-            const cLen = 22;
-
-            ctx.strokeStyle = primaryColor;
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.moveTo(bx, by + cLen); ctx.lineTo(bx, by); ctx.lineTo(bx + cLen, by);
-            ctx.moveTo(bx + bw - cLen, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + cLen);
-            ctx.moveTo(bx, by + bh - cLen); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + cLen, by + bh);
-            ctx.moveTo(bx + bw - cLen, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by + bh - cLen);
-            ctx.stroke();
-
-            // رسم بطاقة البيانات (الاسم والصفة) فوق أو بجانب الوجه
-            drawIdentityCard(bx, by, bw, match);
-
-            ctx.restore();
-        }
-
-        // رسم بطاقة الهوية الذكية
-        function drawIdentityCard(x, y, w, match) {
-            const cardW = Math.max(210, w);
-            const cardH = match && match.role ? 56 : 36;
-            const cardY = y > cardH + 12 ? y - cardH - 8 : y + 10;
-
-            // خلفية البطاقة
-            ctx.fillStyle = match ? 'rgba(6, 78, 59, 0.9)' : 'rgba(15, 23, 42, 0.88)';
-            ctx.strokeStyle = match ? '#10b981' : '#06b6d4';
-            ctx.lineWidth = 1.5;
-
-            ctx.beginPath();
-            ctx.roundRect(x, cardY, cardW, cardH, 10);
-            ctx.fill();
-            ctx.stroke();
-
-            // النصوص داخل البطاقة
-            ctx.textAlign = 'right';
-            const textX = x + cardW - 12;
-
-            if (match) {
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 15px Tajawal, sans-serif';
-                ctx.fillText(`✓ ${match.name} (${match.confidence}%)`, textX, cardY + 22);
-
-                if (match.role) {
-                    ctx.fillStyle = '#a7f3d0';
-                    ctx.font = '12px Tajawal, sans-serif';
-                    ctx.fillText(`📋 ${match.role}`, textX, cardY + 43);
-                }
-            } else {
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 13px Tajawal, sans-serif';
-                ctx.fillText('🔍 وجه غير مسجل (جاهز للحفظ)', textX, cardY + 23);
-            }
-        }
-
-        // 6. تسجيل وحفظ وجه جديد في قاعدة البيانات
-        document.getElementById('registerFaceBtn').addEventListener('click', () => {
-            const nameInput = document.getElementById('personName');
-            const roleInput = document.getElementById('personRole');
-            const name = nameInput.value.trim();
-            const role = roleInput.value.trim();
-
-            if (!isRunning) {
-                showToast('⚠️ يرجى تشغيل الكاميرا أولاً!', 'error');
-                return;
-            }
-            if (currentDetectedFaces.length === 0) {
-                showToast('⚠️ لم يتم رصد أي وجه أمام الكاميرا حالياً!', 'error');
-                return;
-            }
-            if (!name) {
-                showToast('⚠️ يرجى كتابة اسم الشخص أولاً!', 'error');
-                nameInput.focus();
-                return;
-            }
-
-            // التقاط صورة مصغرة للوجه للعرض في القائمة
-            const thumbCanvas = document.createElement('canvas');
-            thumbCanvas.width = 80;
-            thumbCanvas.height = 80;
-            thumbCanvas.getContext('2d').drawImage(canvas, 0, 0, 80, 80);
-            const avatar = thumbCanvas.toDataURL('image/jpeg', 0.7);
-
-            // حفظ البصمة الهندسية ثلاثية الأبعاد مع البيانات
-            const newRecord = {
-                id: Date.now(),
-                name: name,
-                role: role,
-                signature: currentDetectedFaces[0].signature,
-                avatar: avatar,
-                date: new Date().toLocaleDateString('ar-EG')
-            };
-
-            registeredFaces.push(newRecord);
-            localStorage.setItem('3d_faces_db', JSON.stringify(registeredFaces));
-
-            nameInput.value = '';
-            roleInput.value = '';
-            renderSavedFaces();
-            showToast(`✅ تم حفظ بصمة "${name}" بنجاح!`, 'success');
-        });
-
-        // عرض قائمة الأشخاص المسجلين
-        function renderSavedFaces() {
-            const list = document.getElementById('savedFacesList');
-            document.getElementById('savedCount').textContent = registeredFaces.length;
-
-            if (registeredFaces.length === 0) {
-                list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800">لا توجد وجوه مسجلة بعد</div>`;
-                return;
-            }
-
-            list.innerHTML = registeredFaces.map(person => `
-                <div class="flex items-center justify-between gap-2 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 hover:border-cyan-500/40 transition">
-                    <div class="flex items-center gap-2.5 overflow-hidden">
-                        <img src="${person.avatar}" class="w-10 h-10 rounded-full object-cover border border-cyan-500/40 shrink-0" alt="${person.name}">
-                        <div class="truncate">
-                            <div class="text-sm font-bold text-white truncate">${person.name}</div>
-                            <div class="text-[11px] text-slate-400 truncate">${person.role || 'بدون ملاحظات'}</div>
-                        </div>
-                    </div>
-                    <button onclick="deletePerson(${person.id})" class="text-slate-500 hover:text-red-400 p-1.5 rounded-lg transition cursor-pointer" title="حذف السجل">
-                        🗑️
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        // حذف شخص واحد
-        window.deletePerson = function(id) {
-            registeredFaces = registeredFaces.filter(p => p.id !== id);
-            localStorage.setItem('3d_faces_db', JSON.stringify(registeredFaces));
-            renderSavedFaces();
-        };
-
-        // مسح قاعدة البيانات بالكامل
-        document.getElementById('clearDbBtn').addEventListener('click', () => {
-            registeredFaces = [];
-            localStorage.removeItem('3d_faces_db');
-            renderSavedFaces();
-            showToast('تم مسح جميع السجلات', 'success');
-        });
-
-        // إظهار رسائل التنبيه
-        function showToast(msg, type) {
-            const toast = document.getElementById('toastMsg');
-            toast.textContent = msg;
-            toast.className = `text-xs text-center py-2 px-3 rounded-lg font-medium block ${
-                type === 'success' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-red-500/20 text-red-300 border border-red-500/40'
-            }`;
-            setTimeout(() => toast.classList.add('hidden'), 3500);
-        }
-
-        // ربط أزرار التحكم
-        startBtnMain.addEventListener('click', startCamera);
-        document.getElementById('retryBtn').addEventListener('click', startCamera);
-        toggleCamBtn.addEventListener('click', () => isRunning ? stopCamera() : startCamera());
-        document.getElementById('switchCamBtn').addEventListener('click', () => {
-            facingMode = (facingMode === 'user') ? 'environment' : 'user';
-            if (isRunning) startCamera();
-        });
-
-        // بدء تحميل الذكاء الاصطناعي وعرض القائمة المحفوظة عند فتح الصفحة
-        renderSavedFaces();
-        initAI();
-    </script>
 </body>
 </html>
