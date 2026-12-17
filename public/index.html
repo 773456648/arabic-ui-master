@@ -1,500 +1,832 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FADI OPERATIONS | TACTICAL C2</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <title>💎 FADI SYSTEM PRO | منظومة فادي الذهبية</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
-
-        :root {
-            --primary: #00ff9d;
-            --primary-glow: rgba(0, 255, 157, 0.4);
-            --bg: #030507;
-            --panel: #0a0e14;
-            --border: #1f2937;
-            --danger: #ff2a2a;
-            --warning: #ffb800;
-            --font: 'Share Tech Mono', monospace;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif;
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+        
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #CCAC00;
+            --neon: #00ffff;
+            --dark-bg: #0A0C0F;
+            --card-bg: #1A1E24;
+            --input-bg: #2A2F36;
+        }
         
         body {
-            background-color: var(--bg);
-            color: var(--primary);
-            font-family: var(--font);
-            height: 100vh;
+            background: var(--dark-bg);
+            color: white;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            text-transform: uppercase;
-        }
-
-        /* تأثير الشاشة القديمة (CRT Scanlines) */
-        body::before {
-            content: " ";
-            display: block;
-            position: absolute;
-            top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            z-index: 999;
-            background-size: 100% 2px, 3px 100%;
-            pointer-events: none;
-        }
-
-        /* Top Status Bar */
-        .status-header {
-            height: 40px;
-            background: #05070a;
-            border-bottom: 1px solid var(--primary);
-            display: flex;
-            align-items: center;
-            padding: 0 20px;
-            font-size: 14px;
-            justify-content: space-between;
-            box-shadow: 0 0 10px var(--primary-glow);
-            z-index: 10;
-        }
-
-        .glitch-text {
-            text-shadow: 0 0 5px var(--danger);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.7; }
-            100% { opacity: 1; }
-        }
-
-        /* Layout Grid */
-        .grid-container {
-            display: grid;
-            grid-template-columns: 350px 1fr 400px;
-            grid-template-rows: 1fr 280px;
-            flex: 1;
-            gap: 10px;
-            padding: 10px;
-            background: var(--bg);
-        }
-
-        .pane {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
+            padding: 15px;
             position: relative;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            overflow-x: hidden;
         }
-
-        .pane-header {
-            background: #0f141c;
-            padding: 8px 12px;
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.1) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(0, 255, 255, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 15px;
+            background: rgba(26, 30, 36, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            border: 2px solid var(--gold);
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #FFD700, #00ffff, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            margin-bottom: 5px;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 8px 25px;
+            background: linear-gradient(45deg, var(--gold), var(--gold-dark));
+            color: black;
+            font-weight: bold;
+            border-radius: 50px;
+            font-size: 16px;
+            box-shadow: 0 0 20px var(--gold);
+        }
+        
+        .setup-box {
+            background: var(--card-bg);
+            border: 2px solid var(--neon);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.3);
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            margin-bottom: 20px;
+        }
+        
+        .setup-box input {
+            width: 100%;
+            padding: 18px;
+            margin: 10px 0;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            color: white;
+            font-size: 18px;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .setup-box input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 25px var(--gold);
+            outline: none;
+        }
+        
+        .btn-enter {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, var(--gold), #FFA500);
+            border: none;
+            border-radius: 20px;
+            color: black;
+            font-weight: bold;
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
+            box-shadow: 0 0 30px var(--gold);
+        }
+        
+        .btn-enter:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 50px var(--gold);
+        }
+        
+        /* شبكة الفيديو الجماعية (Video Grid) */
+        #videoArea {
+            display: none;
+            width: 100%;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            margin-bottom: 20px;
+            z-index: 10;
+            position: relative;
+        }
+        
+        .video-card {
+            position: relative;
+            background: black;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            aspect-ratio: 4/3;
+        }
+        
+        .video-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-card .user-label {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--gold);
+            padding: 4px 12px;
+            border-radius: 12px;
             font-size: 12px;
             font-weight: bold;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            color: #b0c4de;
-            letter-spacing: 1px;
+            border: 1px solid var(--gold);
         }
-
-        /* Map Section */
-        #map { height: 100%; width: 100%; background: #000 !important; z-index: 1;}
-
-        /* Decryption Visualizer */
-        .decrypt-box {
-            padding: 10px;
-            font-size: 13px;
-            overflow: hidden;
-            background: #020304;
+        
+        #chat {
             flex: 1;
-        }
-
-        .hash-line {
+            background: rgba(26, 30, 36, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-y: auto;
             display: flex;
-            justify-content: space-between;
-            border-bottom: 1px dashed #1a2332;
-            padding: 3px 0;
-            animation: slideDown 0.2s ease-out;
+            flex-direction: column;
+            gap: 10px;
+            border: 2px solid var(--neon);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            z-index: 10;
+            min-height: 300px;
+            max-height: 450px;
         }
-
-        @keyframes slideDown {
-            from { transform: translateY(-10px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+        
+        .msg {
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 85%;
+            font-size: 16px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: popIn 0.3s ease;
         }
-
-        .hash-char { color: var(--danger); text-shadow: 0 0 5px red; }
-
-        /* Radar View */
-        .radar-container {
-            flex: 1;
+        
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .msg.me {
+            background: linear-gradient(135deg, #1D2A35, #0F1A24);
+            align-self: flex-start;
+            border-right: 5px solid var(--neon);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.2);
+        }
+        
+        .msg.other {
+            background: linear-gradient(135deg, #2A2F36, #1A1F26);
+            align-self: flex-end;
+            border-left: 5px solid var(--gold);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+        }
+        
+        .msg.sys {
+            background: rgba(255, 215, 0, 0.15);
+            align-self: center;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-size: 14px;
+            max-width: 70%;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .msg b {
+            color: var(--gold);
+            font-size: 14px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 40px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            z-index: 10;
+            position: relative;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .tool-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--input-bg);
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-size: 18px;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: repeating-radial-gradient(circle, #020304 0, #0a0e14 20px);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .radar-circle {
-            position: absolute;
-            border: 1px solid rgba(0, 255, 157, 0.2);
-            border-radius: 50%;
-            box-shadow: 0 0 15px rgba(0,255,157,0.1);
-        }
-
-        .radar-sweep {
-            position: absolute;
-            width: 200px;
-            height: 200px;
-            background: conic-gradient(from 0deg, var(--primary-glow) 0%, transparent 60%);
-            border-radius: 50%;
-            animation: sweep 3s linear infinite;
-        }
-
-        @keyframes sweep {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        .radar-target {
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            background: var(--danger);
-            border-radius: 50%;
-            box-shadow: 0 0 10px red;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink { 50% { opacity: 0; } }
-
-        /* Logs Console */
-        .console {
-            background: #020304;
-            padding: 10px;
-            font-size: 12px;
-            overflow-y: auto;
-            flex: 1;
-            color: #d1d5db;
-        }
-
-        .log-entry { 
-            margin-bottom: 5px; 
-            border-left: 2px solid var(--primary); 
-            padding-left: 10px; 
-            line-height: 1.4;
+            transition: 0.3s;
+            flex-shrink: 0;
         }
         
-        .ts { color: #58a6ff; margin-right: 8px; }
-        .log-warn { color: var(--warning); border-left-color: var(--warning); }
-        .log-crit { color: var(--danger); border-left-color: var(--danger); font-weight: bold; }
-
-        /* Targets List */
-        .target-card {
-            padding: 12px;
-            border-bottom: 1px solid var(--border);
-            font-size: 12px;
-            transition: 0.3s;
+        .tool-btn:hover {
+            transform: scale(1.1);
+            background: var(--gold);
+            color: black;
+            box-shadow: 0 0 25px var(--gold);
         }
-
-        .target-card:hover { 
-            background: rgba(0, 255, 157, 0.1); 
-            cursor: crosshair; 
-            border-left: 3px solid var(--primary);
+        
+        #msgInput {
+            flex: 1;
+            padding: 15px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            direction: rtl;
+            text-align: right;
+            min-width: 150px;
         }
-
-        .progress-mini {
-            height: 4px;
-            background: #111;
-            margin-top: 8px;
-            border-radius: 2px;
-            overflow: hidden;
+        
+        #msgInput:focus {
+            border-color: var(--neon);
+            box-shadow: 0 0 20px var(--neon);
+            outline: none;
         }
-        .progress-inner { height: 100%; background: var(--primary); box-shadow: 0 0 5px var(--primary); transition: width 0.5s; }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: var(--bg); }
-        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
-
-        .btn-inject {
-            background: transparent;
-            border: 1px solid var(--danger);
-            color: var(--danger);
-            font-size: 12px;
-            padding: 8px;
+        
+        .btn-send {
+            background: linear-gradient(45deg, var(--gold), #FFA500);
+            border: none;
+            border-radius: 40px;
+            padding: 12px 20px;
+            color: black;
             font-weight: bold;
+            font-size: 16px;
             cursor: pointer;
-            font-family: var(--font);
             transition: 0.3s;
-            text-transform: uppercase;
+            box-shadow: 0 0 20px var(--gold);
+            min-width: 80px;
         }
-        .btn-inject:hover {
-            background: var(--danger);
-            color: #000;
-            box-shadow: 0 0 15px red;
+        
+        #endCallBtn {
+            background: #ff4444 !important;
+            border-color: white !important;
+            color: white !important;
+        }
+        
+        #toastContainer {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .toast {
+            background: var(--card-bg);
+            border-right: 5px solid var(--gold);
+            padding: 15px 25px;
+            border-radius: 20px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: slideIn 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
     </style>
 </head>
 <body>
-
-<div class="status-header">
-    <div>
-        <span class="glitch-text">● SYS-ADMIN: FADI</span> | 
-        ID: C2-GHOST-99 | 
-        UPLINK: ENCRYPTED-AES-256 | 
-        ACTIVE NODES: <span id="node-count">1,429</span>
+    <div id="toastContainer"></div>
+    
+    <div class="header">
+        <h1>👑 FADI SYSTEM ULTRA 👑</h1>
+        <span class="role-badge" id="roleBadge">منتظر الدخول...</span>
     </div>
-    <div id="clock" style="color: #fff; text-shadow: 0 0 5px #fff;">00:00:00 UTC</div>
-</div>
-
-<div class="grid-container">
-    <div class="pane">
-        <div class="pane-header">INFILTRATION TARGETS <span style="color:var(--primary)">[ONLINE]</span></div>
-        <div id="targets-list" style="overflow-y:auto; flex:1;">
-            </div>
-        <div class="pane" style="height: 160px; border:none; border-top: 1px solid var(--border)">
-            <div class="pane-header" style="color:var(--danger)">PAYLOAD DEPLOYMENT</div>
-            <div style="padding:15px; display:flex; flex-direction:column; gap:10px;">
-                <select id="payload-type" style="background:#020304; color:var(--primary); border:1px solid var(--border); font-family:var(--font); font-size:12px; padding:6px; outline:none;">
-                    <option>WORM_PROPAGATOR_V2</option>
-                    <option>RANSOM_ENCRYPTOR_X</option>
-                    <option>SILENT_KEYLOGGER_SYS</option>
-                    <option>ROOTKIT_ZERO_DAY</option>
-                </select>
-                <button class="btn-inject" onclick="generatePayload()">EXECUTE PAYLOAD</button>
-            </div>
-        </div>
+    
+    <div class="setup-box" id="setup">
+        <input type="text" id="userName" placeholder="الاسم الثلاثي" autocomplete="off">
+        <input type="text" id="roomNum" placeholder="رقم الغرفة" autocomplete="off">
+        <button class="btn-enter" onclick="initFadi()">🚀 ادخل المنظومة</button>
     </div>
+    
+    <!-- شبكة شاشات الفيديو الجماعية -->
+    <div id="videoArea"></div>
+    
+    <div id="chat"></div>
+    <div id="audioContainer"></div>
+    
+    <input type="file" id="fileInput" style="display:none;" onchange="handleFileUpload(event)">
 
-    <div style="display:flex; flex-direction:column; gap:10px;">
-        <div class="pane" style="flex:1; border: 1px solid var(--primary); box-shadow: 0 0 15px rgba(0,255,157,0.1);">
-            <div class="pane-header" style="background: rgba(0,255,157,0.1); color:#fff;">GLOBAL SATELLITE TRACKING <span>GEO_INT: ACTIVE</span></div>
-            <div id="map"></div>
-        </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; height: 260px;">
-            <div class="pane">
-                <div class="pane-header">SIGNAL RADAR (5GHZ)</div>
-                <div class="radar-container">
-                    <div class="radar-circle" style="width:60px; height:60px;"></div>
-                    <div class="radar-circle" style="width:120px; height:120px;"></div>
-                    <div class="radar-circle" style="width:180px; height:180px;"></div>
-                    <div class="radar-sweep"></div>
-                    <div id="radar-dots"></div>
-                </div>
-            </div>
-            <div class="pane">
-                <div class="pane-header">MEMORY HEX DUMP</div>
-                <div class="decrypt-box" id="decryption-stream">
-                    </div>
-            </div>
-        </div>
+    <div class="input-row" id="inputSection" style="display:none;">
+        <button class="tool-btn" title="مرفقات وملفات" onclick="document.getElementById('fileInput').click()">📎</button>
+        <button class="tool-btn" id="recordBtn" title="تسجيل رسالة صوتية" onclick="toggleVoiceRecord()">🎙️</button>
+        <button class="tool-btn" id="micBtn" title="كتم/تشغيل المايك" onclick="toggleMic()">🎤</button>
+        <button class="tool-btn" title="مكالمة صوتية جماعية" onclick="startGroupCall(false)">📞</button>
+        <button class="tool-btn" title="مكالمة فيديو جماعية" onclick="startGroupCall(true)">🎥</button>
+        <button class="tool-btn" id="endCallBtn" title="إنهاء المكالمة" onclick="endCall()" style="display: none;">🛑</button>
+        
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') send()">
+        <button class="btn-send" onclick="send()">إرسال</button>
     </div>
 
-    <div class="pane">
-        <div class="pane-header">SYSTEM TERMINAL <span>ROOT@FADI-C2:~#</span></div>
-        <div class="console" id="log-console">
-            </div>
-        <div class="pane" style="height: 220px; border:none; border-top: 1px solid var(--border)">
-            <div class="pane-header">NETWORK I/O TRAFFIC (MB/s)</div>
-            <div style="padding:10px; height:100%; width:100%;">
-                <canvas id="trafficChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
+    <script>
+        let peer, myName, myRoom, myPeerId;
+        let conns = {}; // حفظ الاتصالات مع المعرفات
+        let activeCalls = {};
+        let myStream = null;
+        let isMicMuted = false;
+        let isHost = false;
+        let peersList = {}; // قائمة أسماء الأعضاء المتصلين
 
-<script>
-    // --- Map Initialization (Tactical Dark Mode) ---
-    const map = L.map('map', {zoomControl: false, attributionControl: false}).setView([25, 30], 3);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png').addTo(map);
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecordingVoice = false;
 
-    // مركز العمليات (صنعاء مثلاً)
-    const hq = [15.3694, 44.1910]; 
-    L.circleMarker(hq, { radius: 8, color: '#ff2a2a', fillColor: '#ff2a2a', fillOpacity: 1 }).addTo(map).bindTooltip("HQ: FADI-MAIN");
-
-    const locations = [
-        {lat: 55.75, lng: 37.61, city: "Moscow", ip: "109.252.14.2"},
-        {lat: 40.71, lng: -74.00, city: "New York", ip: "198.51.100.3"},
-        {lat: 35.68, lng: 139.65, city: "Tokyo", ip: "203.0.113.8"},
-        {lat: 51.50, lng: -0.12, city: "London", ip: "82.165.2.11"},
-        {lat: 39.90, lng: 116.40, city: "Beijing", ip: "114.250.3.1"}
-    ];
-
-    locations.forEach(loc => {
-        // رسم الأهداف
-        L.circleMarker([loc.lat, loc.lng], {
-            radius: 5, color: '#00ff9d', fillOpacity: 0.8
-        }).addTo(map).bindTooltip(`TARGET: ${loc.city} <br> IP: ${loc.ip}`);
-
-        // رسم خطوط التتبع (Traceroutes) من المركز للأهداف
-        const latlngs = [hq, [loc.lat, loc.lng]];
-        L.polyline(latlngs, {color: 'rgba(0, 255, 157, 0.3)', weight: 1, dashArray: '5, 5'}).addTo(map);
-    });
-
-    // --- Data Generators ---
-    const targetsList = document.getElementById('targets-list');
-    const logConsole = document.getElementById('log-console');
-    const decryptBox = document.getElementById('decryption-stream');
-
-    function createTarget(ip, os, status) {
-        const div = document.createElement('div');
-        div.className = 'target-card';
-        div.onclick = () => addLog(`Scanning target ${ip}... Port 445 OPEN.`, 'warn');
-        div.innerHTML = `
-            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-                <span style="font-weight:bold; color:#fff;">IP: ${ip}</span>
-                <span style="color:${status === 'ROOTED' ? 'var(--danger)' : 'var(--primary)'}">${status}</span>
-            </div>
-            <div style="color:#8b949e; font-size:10px;">OS: ${os} | PING: ${Math.floor(Math.random()*150)+10}ms</div>
-            <div class="progress-mini"><div class="progress-inner" style="width:${Math.random()*100}%"></div></div>
-        `;
-        targetsList.appendChild(div);
-    }
-
-    const targetsData = [
-        {ip: "192.168.1.45", os: "Linux Kernel 5.4", status: "CONNECTED"},
-        {ip: "10.0.0.8", os: "Windows Server 2019", status: "ROOTED"},
-        {ip: "89.208.24.102", os: "Ubuntu 20.04 LTS", status: "BACKDOOR_ACTIVE"},
-        {ip: "172.16.0.4", os: "Cisco IOS", status: "BYPASSED"},
-        {ip: "45.33.22.11", os: "Android 13", status: "CONNECTED"}
-    ];
-    targetsData.forEach(t => createTarget(t.ip, t.os, t.status));
-
-    function addLog(msg, type = 'info') {
-        const div = document.createElement('div');
-        div.className = `log-entry ${type === 'warn' ? 'log-warn' : type === 'crit' ? 'log-crit' : ''}`;
-        div.innerHTML = `<span class="ts">[${new Date().toLocaleTimeString('en-US', {hour12:false})}]</span> ${msg}`;
-        logConsole.appendChild(div);
-        logConsole.scrollTop = logConsole.scrollHeight; // Auto-scroll
-        if(logConsole.childElementCount > 50) logConsole.firstChild.remove();
-    }
-
-    // --- Memory Hex Dump Animation ---
-    const hexChars = "0123456789ABCDEF";
-    setInterval(() => {
-        let hex = ""; let ascii = "";
-        for(let i=0; i<8; i++) {
-            let byte1 = hexChars[Math.floor(Math.random()*16)];
-            let byte2 = hexChars[Math.floor(Math.random()*16)];
-            hex += byte1 + byte2 + " ";
-            ascii += Math.random() > 0.5 ? String.fromCharCode(Math.floor(Math.random() * 26) + 65) : ".";
+        const chatBox = document.getElementById('chat');
+        const toastContainer = document.getElementById('toastContainer');
+        const videoArea = document.getElementById('videoArea');
+        const audioContainer = document.getElementById('audioContainer');
+        
+        const cfg = {
+            config: {
+                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+            }
+        };
+        
+        function showToast(msg, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            toast.style.borderRightColor = type === 'gold' ? '#FFD700' : '#00ffff';
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
         }
-        const div = document.createElement('div');
-        div.className = 'hash-line';
-        const memAddr = "0x" + Math.floor(Math.random()*9999999).toString(16).toUpperCase().padStart(8, '0');
-        div.innerHTML = `<span style="color:#8b949e">${memAddr}</span> <span>${hex}</span> <span class="hash-char">${ascii}</span>`;
-        decryptBox.prepend(div);
-        if(decryptBox.childElementCount > 10) decryptBox.lastChild.remove();
-    }, 100);
-
-    // --- Radar Targets ---
-    const radarDots = document.getElementById('radar-dots');
-    setInterval(() => {
-        radarDots.innerHTML = '';
-        let numTargets = Math.floor(Math.random() * 4) + 1;
-        for(let i=0; i<numTargets; i++) {
-            const dot = document.createElement('div');
-            dot.className = 'radar-target';
-            dot.style.left = (Math.random() * 80 + 10) + '%';
-            dot.style.top = (Math.random() * 80 + 10) + '%';
-            radarDots.appendChild(dot);
+        
+        function initFadi() {
+            myName = document.getElementById('userName').value.trim();
+            myRoom = document.getElementById('roomNum').value.trim();
+            
+            if(!myName || !myRoom) {
+                showToast('❌ اكتب اسمك ورقم الغرفة', 'gold');
+                return;
+            }
+            
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('inputSection').style.display = 'flex';
+            showToast('⚡ جاري الاتصال...', 'info');
+            
+            tryHost();
         }
-    }, 2500);
-
-    // --- Advanced Dual Traffic Chart ---
-    const ctx = document.getElementById('trafficChart').getContext('2d');
-    const chart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: Array(25).fill(''),
-            datasets: [
-                {
-                    label: 'TX (Upload)',
-                    data: Array(25).fill(0),
-                    borderColor: '#00ff9d',
-                    backgroundColor: 'rgba(0, 255, 157, 0.1)',
-                    borderWidth: 1.5,
-                    fill: true,
-                    tension: 0.3,
-                    pointRadius: 0
-                },
-                {
-                    label: 'RX (Download)',
-                    data: Array(25).fill(0),
-                    borderColor: '#ff2a2a',
-                    backgroundColor: 'rgba(255, 42, 42, 0.1)',
-                    borderWidth: 1.5,
-                    fill: true,
-                    tension: 0.3,
-                    pointRadius: 0
+        
+        function tryHost() {
+            myPeerId = myRoom;
+            peer = new Peer(myPeerId, cfg);
+            
+            peer.on('open', () => {
+                isHost = true;
+                document.getElementById('roleBadge').textContent = '👑 زعيم المجموعة';
+                log('👑 أنت الزعيم.. الغرفة جاهزة للمتصلين', 'sys');
+                showToast('👑 أنت الزعيم', 'gold');
+                
+                setupPeerEvents();
+            });
+            
+            peer.on('error', err => {
+                if(err.type === 'unavailable-id') {
+                    joinRoom();
+                } else {
+                    showToast('⚠️ خطأ اتصال: ' + err.type, 'gold');
                 }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: false,
-            plugins: { legend: { display: false } },
-            scales: { 
-                x: { display: false }, 
-                y: { display: true, min: 0, max: 100, ticks: {color: '#555', font: {size: 9}}, grid: {color: '#111'} } 
+            });
+        }
+        
+        function joinRoom() {
+            isHost = false;
+            myPeerId = myRoom + '-' + Math.floor(Math.random() * 9000 + 1000);
+            peer = new Peer(myPeerId, cfg);
+            
+            peer.on('open', () => {
+                document.getElementById('roleBadge').textContent = '👤 عضو في المجموعة';
+                log('✅ دخلت المجموعة بنجاح', 'sys');
+                showToast('✅ تم الاتصال بالغرفة', 'info');
+                
+                setupPeerEvents();
+                let hostConn = peer.connect(myRoom);
+                handleNewConnection(hostConn);
+            });
+        }
+
+        function setupPeerEvents() {
+            peer.on('connection', conn => handleNewConnection(conn));
+            peer.on('call', call => handleIncomingCall(call));
+        }
+
+        function handleNewConnection(c) {
+            c.on('open', () => {
+                conns[c.peer] = c;
+                c.send({ type: 'join', user: myName, peerId: myPeerId });
+            });
+
+            c.on('data', d => handleIncomingData(d, c));
+            
+            c.on('close', () => {
+                if(peersList[c.peer]) {
+                    log(`🔻 غادر ${peersList[c.peer]} المجموعة`, 'sys');
+                    delete peersList[c.peer];
+                }
+                delete conns[c.peer];
+                removeVideoElement(c.peer);
+            });
+        }
+
+        function handleIncomingData(d, conn) {
+            if(d.type === 'join') {
+                peersList[d.peerId] = d.user;
+                log(`${d.user} انضم للمجموعة`, 'sys');
+
+                if(isHost) {
+                    let allPeers = Object.keys(conns).map(id => ({ id: id, name: peersList[id] }));
+                    conn.send({ type: 'peers_list', list: allPeers });
+                }
+            }
+
+            if(d.type === 'peers_list') {
+                d.list.forEach(item => {
+                    if(item.id !== myPeerId && !conns[item.id]) {
+                        peersList[item.id] = item.name;
+                        let newConn = peer.connect(item.id);
+                        handleNewConnection(newConn);
+                    }
+                });
+            }
+
+            if(d.type === 'msg') {
+                log(d.text, 'other', d.user);
+                if(d.text.includes('@' + myName)) {
+                    showToast(`💬 ${d.user} أشار إليك`, 'gold');
+                }
+            }
+
+            if(d.type === 'file' || d.type === 'voice') {
+                renderMedia(d, 'other');
             }
         }
-    });
 
-    // تحديث الرسم البياني كل ثانية
-    setInterval(() => {
-        chart.data.datasets[0].data.shift();
-        chart.data.datasets[0].data.push(Math.floor(Math.random() * 40) + 10); // TX Data
-        
-        chart.data.datasets[1].data.shift();
-        chart.data.datasets[1].data.push(Math.floor(Math.random() * 60) + 30); // RX Data
-        
-        chart.update();
-    }, 1000);
+        // --- إدارة مكالمات الفيديو والصوت الجماعية المباشرة (مع توفير النت) ---
 
-    // --- UI Interactions & Logic ---
-    function generatePayload() {
-        const payload = document.getElementById('payload-type').value;
-        addLog(`[ACTION] COMPILING ${payload}...`, 'warn');
-        setTimeout(() => addLog(">> APPLYING OBFUSCATION: 128-BIT POLYMORPHIC ENGINE"), 800);
-        setTimeout(() => addLog(">> INJECTING VIA SMB VULNERABILITY (CVE-2026-X)..."), 1800);
-        setTimeout(() => addLog(`[CRITICAL] SUCCESS: REVERSE SHELL ESTABLISHED FROM RANDOM NODE`, "crit"), 3000);
-        
-        // تغيير عداد العقد
-        setTimeout(() => {
-            let nodes = document.getElementById('node-count');
-            nodes.innerText = (parseInt(nodes.innerText.replace(',','')) + 1).toLocaleString();
-        }, 3000);
-    }
-
-    // تحديث الوقت واللوق العشوائي
-    setInterval(() => {
-        document.getElementById('clock').innerText = new Date().toISOString().split('T')[1].split('.')[0] + " UTC";
-        if(Math.random() > 0.85) {
-            const fakeIps = ["10.0.0.12", "192.168.1.100", "45.22.11.9", "8.8.8.8"];
-            const actions = ["Ping request from", "Blocked unauthorized access from", "Data packet intercepted from"];
-            let ip = fakeIps[Math.floor(Math.random()*fakeIps.length)];
-            let act = actions[Math.floor(Math.random()*actions.length)];
-            addLog(`${act} ${ip}`);
+        // دالة جديدة للتحكم في استهلاك الإنترنت أثناء المكالمة ومنع التقطيع
+        function optimizeBandwidth(peerConnection) {
+            if (!peerConnection) return;
+            const senders = peerConnection.getSenders();
+            senders.forEach(sender => {
+                if (sender.track && sender.track.kind === 'video') {
+                    const parameters = sender.getParameters();
+                    if (!parameters.encodings) parameters.encodings = [{}];
+                    
+                    // تحديد أقصى معدل نقل بـ 600 كيلوبت (يحافظ على جودة الصورة ويوفر النت جداً)
+                    parameters.encodings[0].maxBitrate = 600000; 
+                    sender.setParameters(parameters).catch(e => console.log('Bitrate tweak error:', e));
+                }
+            });
         }
-    }, 1000);
 
-    // Startup Sequence
-    setTimeout(() => addLog("BOOT SEQUENCE INITIATED..."), 200);
-    setTimeout(() => addLog("MOUNTING ENCRYPTED VOLUMES... OK"), 600);
-    setTimeout(() => addLog("CONNECTING TO FADI SECURE PROXY NETWORK... OK", "warn"), 1200);
-    setTimeout(() => addLog("FADI_C2 TACTICAL TERMINAL ONLINE. AWAITING ORDERS.", "crit"), 1800);
+        function startGroupCall(isVideo) {
+            // إضافة قيود الكاميرا والمايك لدقة ثابتة وموفرة للبيانات
+            const mediaConstraints = {
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true
+                },
+                video: isVideo ? {
+                    width: { ideal: 1280, max: 1280 },
+                    height: { ideal: 720, max: 720 },
+                    frameRate: { ideal: 15, max: 24 } // تقليل الإطارات يمنع التقطيع تماماً
+                } : false
+            };
 
-</script>
+            navigator.mediaDevices.getUserMedia(mediaConstraints).then(stream => {
+                myStream = stream;
+                document.getElementById('endCallBtn').style.display = 'flex';
+                videoArea.style.display = 'grid';
 
+                addVideoElement(myPeerId, myName + ' (أنت)', myStream, true);
+
+                Object.keys(conns).forEach(targetPeerId => {
+                    let call = peer.call(targetPeerId, myStream, { metadata: { user: myName, video: isVideo } });
+                    setupCallStream(call);
+                });
+
+                showToast(isVideo ? '📹 بدأت المكالمة (بوضع توفير البيانات والـ HD)' : '📞 بدأت المكالمة الصوتية', 'info');
+
+            }).catch(err => {
+                showToast('❌ يتطلب الإذن للوصول للمايك والكاميرا', 'gold');
+            });
+        }
+
+        function handleIncomingCall(call) {
+            if(confirm(`📞 مكالمة واردة من ${call.metadata?.user || 'عضو'}.. هل تريد الرد؟`)) {
+                
+                // تطبيق نفس القيود الموفرة للبيانات على المستلم أيضاً
+                const mediaConstraints = {
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true
+                    },
+                    video: call.metadata?.video ? {
+                        width: { ideal: 1280, max: 1280 },
+                        height: { ideal: 720, max: 720 },
+                        frameRate: { ideal: 15, max: 24 }
+                    } : false
+                };
+
+                navigator.mediaDevices.getUserMedia(mediaConstraints).then(stream => {
+                    myStream = stream;
+                    document.getElementById('endCallBtn').style.display = 'flex';
+                    videoArea.style.display = 'grid';
+
+                    addVideoElement(myPeerId, myName + ' (أنت)', myStream, true);
+                    call.answer(stream);
+                    setupCallStream(call);
+
+                }).catch(() => {
+                    showToast('❌ تعذر فتح الكاميرا أو المايك', 'gold');
+                });
+            } else {
+                call.close();
+            }
+        }
+
+        function setupCallStream(call) {
+            activeCalls[call.peer] = call;
+
+            // تطبيق ضغط البيانات فوراً على الاتصال لمنع سحب الإنترنت بقوة
+            if (call.peerConnection) {
+                optimizeBandwidth(call.peerConnection);
+            }
+
+            call.on('stream', remoteStream => {
+                let remoteUserName = call.metadata?.user || peersList[call.peer] || 'عضو';
+                addVideoElement(call.peer, remoteUserName, remoteStream, false);
+            });
+
+            call.on('close', () => {
+                removeVideoElement(call.peer);
+            });
+        }
+
+        function addVideoElement(peerId, labelName, stream, isMuted) {
+            if(document.getElementById('vid-card-' + peerId)) return;
+
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.id = 'vid-card-' + peerId;
+
+            const video = document.createElement('video');
+            video.srcObject = stream;
+            video.autoplay = true;
+            video.playsInline = true;
+            if(isMuted) video.muted = true;
+
+            const label = document.createElement('div');
+            label.className = 'user-label';
+            label.textContent = labelName;
+
+            card.appendChild(video);
+            card.appendChild(label);
+            videoArea.appendChild(card);
+        }
+
+        function removeVideoElement(peerId) {
+            const card = document.getElementById('vid-card-' + peerId);
+            if(card) card.remove();
+
+            if(videoArea.children.length === 0) {
+                videoArea.style.display = 'none';
+            }
+        }
+
+        function endCall() {
+            Object.values(activeCalls).forEach(call => call.close());
+            activeCalls = {};
+
+            if(myStream) {
+                myStream.getTracks().forEach(track => track.stop());
+                myStream = null;
+            }
+
+            videoArea.innerHTML = '';
+            videoArea.style.display = 'none';
+            document.getElementById('endCallBtn').style.display = 'none';
+            showToast('🔴 انتهت المكالمة الجماعية', 'info');
+        }
+
+        function toggleMic() {
+            if(myStream) {
+                let audioTrack = myStream.getAudioTracks()[0];
+                if(audioTrack) {
+                    audioTrack.enabled = !audioTrack.enabled;
+                    isMicMuted = !audioTrack.enabled;
+
+                    const btn = document.getElementById('micBtn');
+                    btn.style.background = isMicMuted ? '#ff4444' : '';
+                    btn.style.color = isMicMuted ? 'white' : '';
+
+                    showToast(isMicMuted ? '🔇 تم كتم الميكروفون' : '🎤 الميكروفون يعمل', 'info');
+                }
+            } else {
+                showToast('⚠️ لا توجد مكالمة جارية للكتم', 'gold');
+            }
+        }
+
+        // --- التسجيلات المباشرة والمرفقات ---
+
+        async function toggleVoiceRecord() {
+            const recBtn = document.getElementById('recordBtn');
+            
+            if (!isRecordingVoice) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.ondataavailable = e => {
+                        if (e.data.size > 0) audioChunks.push(e.data);
+                    };
+                    
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const voiceData = { type: 'voice', user: myName, data: e.target.result };
+                            renderMedia(voiceData, 'me');
+                            broadcastData(voiceData);
+                        };
+                        reader.readAsDataURL(audioBlob);
+                        stream.getTracks().forEach(track => track.stop()); 
+                    };
+                    
+                    mediaRecorder.start();
+                    isRecordingVoice = true;
+                    recBtn.style.background = '#ff4444';
+                    recBtn.style.color = 'white';
+                    recBtn.innerHTML = '⏹️';
+                    showToast('🔴 جاري التسجيل.. اضغط ثانية للإرسال', 'info');
+                    
+                } catch (err) {
+                    showToast('❌ يلزم السماح بالمايك للتسجيل', 'gold');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecordingVoice = false;
+                recBtn.style.background = '';
+                recBtn.style.color = '';
+                recBtn.innerHTML = '🎙️';
+                showToast('✅ تم إرسال التسجيل الصوتي', 'info');
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const fileData = { 
+                    type: 'file', 
+                    user: myName, 
+                    filename: file.name, 
+                    filetype: file.type || 'unknown', 
+                    data: e.target.result 
+                };
+                
+                renderMedia(fileData, 'me');
+                broadcastData(fileData);
+            };
+            
+            if(file.size > 10000000) { 
+                showToast('⚠️ حجم الملف كبير، قد يستغرق لحظات للوصول', 'gold');
+            }
+            
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function broadcastData(dataObj) {
+            Object.values(conns).forEach(c => c.send(dataObj));
+        }
+
+        function renderMedia(d, typeStr) {
+            let htmlContent = '';
+            
+            if (d.type === 'voice') {
+                htmlContent = `<audio src="${d.data}" controls style="width: 100%; height: 40px; margin-top: 5px; border-radius: 20px; outline: none;"></audio>`;
+                log('🎤 رسالة صوتية', typeStr, d.user, htmlContent);
+            } 
+            else if (d.type === 'file') {
+                if(d.filetype.startsWith('image/')) {
+                    htmlContent = `<img src="${d.data}" style="max-width:100%; border-radius:15px; margin-top:5px; border: 2px solid var(--neon);">`;
+                } else if (d.filetype.startsWith('video/')) {
+                    htmlContent = `<video src="${d.data}" controls style="max-width:100%; border-radius:15px; margin-top:5px; border: 2px solid var(--neon);"></video>`;
+                } else {
+                    htmlContent = `<div style="background: var(--input-bg); padding: 10px; border-radius: 10px; margin-top: 5px; text-align: center; border: 1px solid var(--gold);">
+                        <a href="${d.data}" download="${d.filename}" style="color:var(--gold); text-decoration:none; font-weight: bold;">
+                            📥 تحميل الملف:<br><span style="font-size:12px; color:#fff;">${d.filename}</span>
+                        </a>
+                    </div>`;
+                }
+                log('', typeStr, d.user, htmlContent);
+            }
+        }
+
+        function log(msg, type, user = null, attachmentHtml = null) {
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            
+            let finalContent = '';
+            
+            if(type === 'sys') {
+                finalContent = `⚡ ${msg}`;
+            } else {
+                let formattedMsg = msg ? msg.replace(/@(\w+)/g, '<span style="background: #FFD70033; padding: 2px 5px; border-radius: 10px; color: #FFD700;">@$1</span>') : '';
+                finalContent = user ? `<b>${user}</b><br>${formattedMsg}` : formattedMsg;
+            }
+            
+            if(attachmentHtml) {
+                finalContent += attachmentHtml;
+            }
+            
+            div.innerHTML = finalContent;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function send() {
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            
+            if(!text) return;
+            
+            log(text, 'me', myName);
+            broadcastData({ type: 'msg', user: myName, text: text });
+            
+            input.value = '';
+            input.focus();
+        }
+        
+        window.onbeforeunload = function() {
+            return "هل أنت متأكد من خروجك من المنظومة؟";
+        };
+    </script>
 </body>
 </html>
