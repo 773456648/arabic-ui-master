@@ -1,48 +1,31 @@
 const express = require('express');
+const path = require('path');
+const fs = require('fs');
 const app = express();
 
 const PORT = process.env.PORT || 3000;
 const TG_BOT_TOKEN = '8914211777:AAGmRq9wErcgLNglbHdGIHbq51w2xR_FHFc';
-// ضع رقم Chat ID الخاص بك هنا إذا أردت تثبيته، أو اتركه فارغاً لجلبه تلقائياً من آخر تحديث للبوت
-let TG_CHAT_ID = process.env.TG_CHAT_ID || '';
+const TG_CHAT_ID = '5042495708';
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
+app.use(express.static(__dirname));
 
-async function getChatId() {
-    if (TG_CHAT_ID) return TG_CHAT_ID;
+app.get('/', (req, res) => {
+    const publicIndex = path.join(__dirname, 'public', 'index.html');
+    const rootIndex = path.join(__dirname, 'index.html');
 
-    try {
-        const res = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/getUpdates`);
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.result) && data.result.length > 0) {
-            for (let i = data.result.length - 1; i >= 0; i--) {
-                const item = data.result[i];
-                const id =
-                    item.message?.chat?.id ||
-                    item.edited_message?.chat?.id ||
-                    item.channel_post?.chat?.id ||
-                    item.callback_query?.message?.chat?.id;
-                if (id) {
-                    TG_CHAT_ID = String(id);
-                    return TG_CHAT_ID;
-                }
-            }
-        }
-    } catch (err) {
-        console.error('Telegram getUpdates error:', err.message);
+    if (fs.existsSync(publicIndex)) {
+        return res.sendFile(publicIndex);
     }
-    return null;
-}
+    if (fs.existsSync(rootIndex)) {
+        return res.sendFile(rootIndex);
+    }
+    return res.status(200).send('FADI SYSTEM PRO Server is running');
+});
 
 async function sendTelegramNotification(messageText) {
-    const chatId = await getChatId();
-    if (!chatId) {
-        console.warn('لم يتم العثور على chat_id. أرسل /start للبوت أو عيّن TG_CHAT_ID.');
-        return { ok: false, error: 'missing_chat_id' };
-    }
-
     const timeStr = new Date().toLocaleString('ar-YE', { hour12: true });
     const fullText = `${messageText}\n🕒 الوقت: <code>${timeStr}</code>`;
 
@@ -50,7 +33,7 @@ async function sendTelegramNotification(messageText) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            chat_id: chatId,
+            chat_id: TG_CHAT_ID,
             text: fullText,
             parse_mode: 'HTML'
         })
@@ -59,8 +42,6 @@ async function sendTelegramNotification(messageText) {
     return await res.json();
 }
 
-// نقطة استقبال إشعارات إنشاء الغرف أو الانضمام إليها
-// تقبل: { action: "create" | "join", room: "...", password: "...", user: "..." }
 app.post('/api/room-event', async (req, res) => {
     try {
         const {
