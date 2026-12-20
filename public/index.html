@@ -374,7 +374,7 @@
         <button class="tool-btn" id="micBtn" title="كتم/تشغيل المايك" onclick="toggleMic()">🎤</button>
         <button class="tool-btn" title="مكالمة صوتية جماعية" onclick="startGroupCall(false)">📞</button>
         <button class="tool-btn" title="مكالمة فيديو جماعية" onclick="startGroupCall(true)">🎥</button>
-        <button class="tool-btn" id="switchCamBtn" title="تبديل الكاميرا (أمامية/خلفية)" onclick="switchCamera()" style="display: none;">🔄</button>
+        <button class="tool-btn" id="switchCamBtn" title="تبديل الكاميرا" onclick="switchCamera()" style="display: none;">🔄</button>
         <button class="tool-btn" id="endCallBtn" title="إنهاء المكالمة" onclick="endCall()" style="display: none;">🛑</button>
         
         <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') send()">
@@ -390,6 +390,7 @@
         let isHost = false;
         let peersList = {}; // قائمة أسماء الأعضاء المتصلين
         let currentFacingMode = 'user';
+        let currentDeviceId = null;
         let isVideoCallActive = false;
 
         let mediaRecorder;
@@ -562,6 +563,7 @@
         function startGroupCall(isVideo) {
             isVideoCallActive = isVideo;
             currentFacingMode = 'user';
+            currentDeviceId = null;
 
             // إضافة قيود الكاميرا والمايك لدقة ثابتة وموفرة للبيانات
             const mediaConstraints = {
@@ -579,6 +581,10 @@
 
             navigator.mediaDevices.getUserMedia(mediaConstraints).then(stream => {
                 myStream = stream;
+                const videoTrack = stream.getVideoTracks()[0];
+                if (videoTrack && videoTrack.getSettings) {
+                    currentDeviceId = videoTrack.getSettings().deviceId || null;
+                }
                 document.getElementById('endCallBtn').style.display = 'flex';
                 document.getElementById('switchCamBtn').style.display = isVideo ? 'flex' : 'none';
                 videoArea.style.display = 'grid';
@@ -599,23 +605,71 @@
         }
 
         async function switchCamera() {
-            if (!myStream || !isVideoCallActive) {
-                showToast('⚠️ التبديل متاح أثناء مكالمة الفيديو فقط', 'gold');
-                return;
-            }
+            if (!myStream || !isVideoCallActive) return;
 
             const nextFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            let newStream = null;
 
             try {
-                const newStream = await navigator.mediaDevices.getUserMedia({
-                    audio: false,
-                    video: {
-                        facingMode: { exact: nextFacingMode },
-                        width: { ideal: 1280, max: 1280 },
-                        height: { ideal: 720, max: 720 },
-                        frameRate: { ideal: 15, max: 24 }
+                let targetDeviceId = null;
+
+                if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const cameras = devices.filter(d => d.kind === 'videoinput');
+
+                    if (cameras.length > 1) {
+                        const matched = cameras.find(d => {
+                            const label = (d.label || '').toLowerCase();
+                            if (nextFacingMode === 'environment') {
+                                return label.includes('back') || label.includes('rear') || label.includes('environment') || label.includes('خلف');
+                            }
+                            return label.includes('front') || label.includes('user') || label.includes('أمام');
+                        });
+
+                        if (matched && matched.deviceId && matched.deviceId !== currentDeviceId) {
+                            targetDeviceId = matched.deviceId;
+                        } else {
+                            const idx = cameras.findIndex(d => d.deviceId === currentDeviceId);
+                            const nextCam = cameras[(idx + 1) % cameras.length];
+                            if (nextCam && nextCam.deviceId) targetDeviceId = nextCam.deviceId;
+                        }
                     }
-                });
+                }
+
+                if (targetDeviceId) {
+                    try {
+                        newStream = await navigator.mediaDevices.getUserMedia({
+                            audio: false,
+                            video: {
+                                deviceId: { exact: targetDeviceId },
+                                width: { ideal: 1280 },
+                                height: { ideal: 720 },
+                                frameRate: { ideal: 15, max: 24 }
+                            }
+                        });
+                    } catch (_) {
+                        newStream = null;
+                    }
+                }
+
+                if (!newStream) {
+                    try {
+                        newStream = await navigator.mediaDevices.getUserMedia({
+                            audio: false,
+                            video: {
+                                facingMode: { exact: nextFacingMode },
+                                width: { ideal: 1280 },
+                                height: { ideal: 720 },
+                                frameRate: { ideal: 15, max: 24 }
+                            }
+                        });
+                    } catch (_) {
+                        newStream = await navigator.mediaDevices.getUserMedia({
+                            audio: false,
+                            video: { facingMode: nextFacingMode }
+                        });
+                    }
+                }
 
                 const newVideoTrack = newStream.getVideoTracks()[0];
                 const oldVideoTrack = myStream.getVideoTracks()[0];
@@ -643,7 +697,8 @@
                 }
 
                 currentFacingMode = nextFacingMode;
-                showToast(currentFacingMode === 'environment' ? '📷 تم التحويل للكاميرا الخلفية' : '🤳 تم التحويل للكاميرا الأمامية', 'info');
+                currentDeviceId = (newVideoTrack.getSettings && newVideoTrack.getSettings().deviceId) || targetDeviceId || null;
+                showToast(currentFacingMode === 'environment' ? '📷 الكاميرا الخلفية' : '🤳 الكاميرا الأمامية', 'info');
             } catch (err) {
                 showToast('❌ تعذر تبديل الكاميرا على هذا الجهاز', 'gold');
             }
@@ -654,6 +709,7 @@
                 const isVideo = Boolean(call.metadata?.video);
                 isVideoCallActive = isVideo;
                 currentFacingMode = 'user';
+                currentDeviceId = null;
                 
                 // تطبيق نفس القيود الموفرة للبيانات على المستلم أيضاً
                 const mediaConstraints = {
@@ -662,7 +718,6 @@
                         noiseSuppression: true
                     },
                     video: isVideo ? {
-                        facingMode: { ideal: currentFacingMode },
                         width: { ideal: 1280, max: 1280 },
                         height: { ideal: 720, max: 720 },
                         frameRate: { ideal: 15, max: 24 }
@@ -671,6 +726,10 @@
 
                 navigator.mediaDevices.getUserMedia(mediaConstraints).then(stream => {
                     myStream = stream;
+                    const videoTrack = stream.getVideoTracks()[0];
+                    if (videoTrack && videoTrack.getSettings) {
+                        currentDeviceId = videoTrack.getSettings().deviceId || null;
+                    }
                     document.getElementById('endCallBtn').style.display = 'flex';
                     document.getElementById('switchCamBtn').style.display = isVideo ? 'flex' : 'none';
                     videoArea.style.display = 'grid';
@@ -748,6 +807,7 @@
 
             isVideoCallActive = false;
             currentFacingMode = 'user';
+            currentDeviceId = null;
             videoArea.innerHTML = '';
             videoArea.style.display = 'none';
             document.getElementById('switchCamBtn').style.display = 'none';
