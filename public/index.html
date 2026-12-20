@@ -6,14 +6,14 @@
     <title>💎 FADI SYSTEM PRO | منظومة فادي الذهبية</title>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif;
         }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
         
         :root {
             --gold: #FFD700;
@@ -135,6 +135,7 @@
             box-shadow: 0 0 50px var(--gold);
         }
         
+        /* شبكة الفيديو الجماعية (Video Grid) */
         #videoArea {
             display: none;
             width: 100%;
@@ -359,7 +360,9 @@
         <button class="btn-enter" onclick="initFadi()">🚀 ادخل المنظومة</button>
     </div>
     
+    <!-- شبكة شاشات الفيديو الجماعية -->
     <div id="videoArea"></div>
+    
     <div id="chat"></div>
     <div id="audioContainer"></div>
     
@@ -380,14 +383,13 @@
 
     <script>
         let peer, myName, myRoom, myPeerId;
-        let conns = {};
+        let conns = {}; // حفظ الاتصالات مع المعرفات
         let activeCalls = {};
         let myStream = null;
         let isMicMuted = false;
         let isHost = false;
-        let peersList = {};
+        let peersList = {}; // قائمة أسماء الأعضاء المتصلين
         let currentFacingMode = 'user';
-        let currentDeviceId = null;
         let isVideoCallActive = false;
         let isSwitchingCamera = false;
 
@@ -398,6 +400,7 @@
         const chatBox = document.getElementById('chat');
         const toastContainer = document.getElementById('toastContainer');
         const videoArea = document.getElementById('videoArea');
+        const audioContainer = document.getElementById('audioContainer');
         
         const cfg = {
             config: {
@@ -411,7 +414,7 @@
             toast.textContent = msg;
             toast.style.borderRightColor = type === 'gold' ? '#FFD700' : '#00ffff';
             toastContainer.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
+            setTimeout(() => toast.remove(), 3000);
         }
 
         function notifyServerRoomEvent(action, password = '') {
@@ -539,6 +542,9 @@
             }
         }
 
+        // --- إدارة مكالمات الفيديو والصوت الجماعية المباشرة (مع توفير النت) ---
+
+        // دالة جديدة للتحكم في استهلاك الإنترنت أثناء المكالمة ومنع التقطيع
         function optimizeBandwidth(peerConnection) {
             if (!peerConnection) return;
             const senders = peerConnection.getSenders();
@@ -546,72 +552,19 @@
                 if (sender.track && sender.track.kind === 'video') {
                     const parameters = sender.getParameters();
                     if (!parameters.encodings) parameters.encodings = [{}];
+                    
+                    // تحديد أقصى معدل نقل بـ 600 كيلوبت (يحافظ على جودة الصورة ويوفر النت جداً)
                     parameters.encodings[0].maxBitrate = 600000; 
-                    sender.setParameters(parameters).catch(() => {});
+                    sender.setParameters(parameters).catch(e => console.log('Bitrate tweak error:', e));
                 }
             });
         }
 
-        async function resolveCameraDeviceId(targetFacingMode, excludeDeviceId = null) {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
-            const devices = await navigator.mediaDevices.enumerateDevices();
-            const cameras = devices.filter(d => d.kind === 'videoinput');
-            if (cameras.length <= 1) return null;
-
-            const backKeywords = ['back', 'rear', 'environment', 'خلف', '0'];
-            const frontKeywords = ['front', 'user', 'أمام', '1'];
-            const keywords = targetFacingMode === 'environment' ? backKeywords : frontKeywords;
-
-            const matched = cameras.find(d => {
-                const label = (d.label || '').toLowerCase();
-                return keywords.some(k => label.includes(k)) && d.deviceId !== excludeDeviceId;
-            });
-            if (matched && matched.deviceId) return matched.deviceId;
-
-            const currentIdx = cameras.findIndex(d => d.deviceId === excludeDeviceId);
-            const nextCam = cameras[(currentIdx + 1) % cameras.length];
-            return (nextCam && nextCam.deviceId) || null;
-        }
-
-        async function acquireVideoStream(facingMode, deviceId = null) {
-            const baseVideo = {
-                width: { ideal: 1280, max: 1280 },
-                height: { ideal: 720, max: 720 },
-                frameRate: { ideal: 15, max: 24 }
-            };
-
-            if (deviceId) {
-                try {
-                    return await navigator.mediaDevices.getUserMedia({
-                        audio: false,
-                        video: { ...baseVideo, deviceId: { exact: deviceId } }
-                    });
-                } catch (_) {}
-            }
-
-            try {
-                return await navigator.mediaDevices.getUserMedia({
-                    audio: false,
-                    video: { ...baseVideo, facingMode: { exact: facingMode } }
-                });
-            } catch (_) {
-                return await navigator.mediaDevices.getUserMedia({
-                    audio: false,
-                    video: { ...baseVideo, facingMode: { ideal: facingMode } }
-                });
-            }
-        }
-
         function startGroupCall(isVideo) {
-            if (!window.isSecureContext) {
-                showToast('⚠️ فتح الكاميرا يتطلب HTTPS أو localhost', 'gold');
-                return;
-            }
-
             isVideoCallActive = isVideo;
             currentFacingMode = 'user';
-            currentDeviceId = null;
 
+            // إضافة قيود الكاميرا والمايك لدقة ثابتة وموفرة للبيانات
             const mediaConstraints = {
                 audio: {
                     echoCancellation: true,
@@ -621,16 +574,12 @@
                     facingMode: { ideal: currentFacingMode },
                     width: { ideal: 1280, max: 1280 },
                     height: { ideal: 720, max: 720 },
-                    frameRate: { ideal: 15, max: 24 }
+                    frameRate: { ideal: 15, max: 24 } // تقليل الإطارات يمنع التقطيع تماماً
                 } : false
             };
 
             navigator.mediaDevices.getUserMedia(mediaConstraints).then(stream => {
                 myStream = stream;
-                const videoTrack = stream.getVideoTracks()[0];
-                if (videoTrack && videoTrack.getSettings) {
-                    currentDeviceId = videoTrack.getSettings().deviceId || null;
-                }
                 document.getElementById('endCallBtn').style.display = 'flex';
                 document.getElementById('switchCamBtn').style.display = isVideo ? 'flex' : 'none';
                 videoArea.style.display = 'grid';
@@ -646,7 +595,7 @@
 
             }).catch(err => {
                 isVideoCallActive = false;
-                showToast('❌ تعذر فتح الكاميرا/المايك: ' + (err.name || ''), 'gold');
+                showToast('❌ يتطلب الإذن للوصول للمايك والكاميرا', 'gold');
             });
         }
 
@@ -655,31 +604,33 @@
             isSwitchingCamera = true;
 
             const prevFacingMode = currentFacingMode;
-            const prevDeviceId = currentDeviceId;
             const nextFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
             const oldVideoTrack = myStream.getVideoTracks()[0];
 
             try {
-                const targetDeviceId = await resolveCameraDeviceId(nextFacingMode, prevDeviceId);
-
                 if (oldVideoTrack) {
                     oldVideoTrack.stop();
                     myStream.removeTrack(oldVideoTrack);
                 }
-
                 await new Promise(resolve => setTimeout(resolve, 250));
 
-                const newStream = await acquireVideoStream(nextFacingMode, targetDeviceId);
-                const newVideoTrack = newStream.getVideoTracks()[0];
+                const newStream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: {
+                        facingMode: { exact: nextFacingMode },
+                        width: { ideal: 1280, max: 1280 },
+                        height: { ideal: 720, max: 720 },
+                        frameRate: { ideal: 15, max: 24 }
+                    }
+                });
 
+                const newVideoTrack = newStream.getVideoTracks()[0];
                 myStream.addTrack(newVideoTrack);
 
                 await Promise.all(Object.values(activeCalls).map(async call => {
                     if (call.peerConnection) {
                         const sender = call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
-                        if (sender) {
-                            await sender.replaceTrack(newVideoTrack).catch(() => {});
-                        }
+                        if (sender) await sender.replaceTrack(newVideoTrack).catch(() => {});
                         optimizeBandwidth(call.peerConnection);
                     }
                 }));
@@ -695,14 +646,15 @@
                 }
 
                 currentFacingMode = nextFacingMode;
-                currentDeviceId = (newVideoTrack.getSettings && newVideoTrack.getSettings().deviceId) || targetDeviceId || null;
                 showToast(currentFacingMode === 'environment' ? '📷 الكاميرا الخلفية' : '🤳 الكاميرا الأمامية', 'info');
             } catch (err) {
-                showToast('❌ تعذر تبديل الكاميرا: ' + (err.name || 'غير مدعوم'), 'gold');
-
+                showToast('❌ تعذر تبديل الكاميرا: ' + (err.name || ''), 'gold');
                 try {
                     await new Promise(resolve => setTimeout(resolve, 250));
-                    const fallbackStream = await acquireVideoStream(prevFacingMode, prevDeviceId);
+                    const fallbackStream = await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: { facingMode: prevFacingMode }
+                    });
                     const fallbackTrack = fallbackStream.getVideoTracks()[0];
                     myStream.addTrack(fallbackTrack);
                     Object.values(activeCalls).forEach(call => {
@@ -731,8 +683,8 @@
                 const isVideo = Boolean(call.metadata?.video);
                 isVideoCallActive = isVideo;
                 currentFacingMode = 'user';
-                currentDeviceId = null;
                 
+                // تطبيق نفس القيود الموفرة للبيانات على المستلم أيضاً
                 const mediaConstraints = {
                     audio: {
                         echoCancellation: true,
@@ -748,10 +700,6 @@
 
                 navigator.mediaDevices.getUserMedia(mediaConstraints).then(stream => {
                     myStream = stream;
-                    const videoTrack = stream.getVideoTracks()[0];
-                    if (videoTrack && videoTrack.getSettings) {
-                        currentDeviceId = videoTrack.getSettings().deviceId || null;
-                    }
                     document.getElementById('endCallBtn').style.display = 'flex';
                     document.getElementById('switchCamBtn').style.display = isVideo ? 'flex' : 'none';
                     videoArea.style.display = 'grid';
@@ -772,6 +720,7 @@
         function setupCallStream(call) {
             activeCalls[call.peer] = call;
 
+            // تطبيق ضغط البيانات فوراً على الاتصال لمنع سحب الإنترنت بقوة
             if (call.peerConnection) {
                 optimizeBandwidth(call.peerConnection);
             }
@@ -829,7 +778,6 @@
             isVideoCallActive = false;
             isSwitchingCamera = false;
             currentFacingMode = 'user';
-            currentDeviceId = null;
             videoArea.innerHTML = '';
             videoArea.style.display = 'none';
             document.getElementById('switchCamBtn').style.display = 'none';
@@ -854,6 +802,8 @@
                 showToast('⚠️ لا توجد مكالمة جارية للكتم', 'gold');
             }
         }
+
+        // --- التسجيلات المباشرة والمرفقات ---
 
         async function toggleVoiceRecord() {
             const recBtn = document.getElementById('recordBtn');
