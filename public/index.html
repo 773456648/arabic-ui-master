@@ -6,14 +6,14 @@
     <title>💎 FADI SYSTEM PRO | منظومة فادي الذهبية</title>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif;
         }
-        
-        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
         
         :root {
             --gold: #FFD700;
@@ -389,6 +389,7 @@
         let currentFacingMode = 'user';
         let currentDeviceId = null;
         let isVideoCallActive = false;
+        let isSwitchingCamera = false;
 
         let mediaRecorder;
         let audioChunks = [];
@@ -650,15 +651,28 @@
         }
 
         async function switchCamera() {
-            if (!myStream || !isVideoCallActive) return;
+            if (!myStream || !isVideoCallActive || isSwitchingCamera) return;
+            isSwitchingCamera = true;
 
+            const prevFacingMode = currentFacingMode;
+            const prevDeviceId = currentDeviceId;
             const nextFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            const oldVideoTrack = myStream.getVideoTracks()[0];
 
             try {
-                const targetDeviceId = await resolveCameraDeviceId(nextFacingMode, currentDeviceId);
+                const targetDeviceId = await resolveCameraDeviceId(nextFacingMode, prevDeviceId);
+
+                if (oldVideoTrack) {
+                    oldVideoTrack.stop();
+                    myStream.removeTrack(oldVideoTrack);
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 250));
+
                 const newStream = await acquireVideoStream(nextFacingMode, targetDeviceId);
                 const newVideoTrack = newStream.getVideoTracks()[0];
-                const oldVideoTrack = myStream.getVideoTracks()[0];
+
+                myStream.addTrack(newVideoTrack);
 
                 await Promise.all(Object.values(activeCalls).map(async call => {
                     if (call.peerConnection) {
@@ -669,12 +683,6 @@
                         optimizeBandwidth(call.peerConnection);
                     }
                 }));
-
-                if (oldVideoTrack) {
-                    oldVideoTrack.stop();
-                    myStream.removeTrack(oldVideoTrack);
-                }
-                myStream.addTrack(newVideoTrack);
 
                 const localCard = document.getElementById('vid-card-' + myPeerId);
                 if (localCard) {
@@ -691,6 +699,30 @@
                 showToast(currentFacingMode === 'environment' ? '📷 الكاميرا الخلفية' : '🤳 الكاميرا الأمامية', 'info');
             } catch (err) {
                 showToast('❌ تعذر تبديل الكاميرا: ' + (err.name || 'غير مدعوم'), 'gold');
+
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 250));
+                    const fallbackStream = await acquireVideoStream(prevFacingMode, prevDeviceId);
+                    const fallbackTrack = fallbackStream.getVideoTracks()[0];
+                    myStream.addTrack(fallbackTrack);
+                    Object.values(activeCalls).forEach(call => {
+                        if (call.peerConnection) {
+                            const sender = call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                            if (sender) sender.replaceTrack(fallbackTrack).catch(() => {});
+                        }
+                    });
+                    const localCard = document.getElementById('vid-card-' + myPeerId);
+                    if (localCard) {
+                        const localVideo = localCard.querySelector('video');
+                        if (localVideo) {
+                            localVideo.srcObject = null;
+                            localVideo.srcObject = myStream;
+                            localVideo.play().catch(() => {});
+                        }
+                    }
+                } catch (_) {}
+            } finally {
+                isSwitchingCamera = false;
             }
         }
 
@@ -795,6 +827,7 @@
             }
 
             isVideoCallActive = false;
+            isSwitchingCamera = false;
             currentFacingMode = 'user';
             currentDeviceId = null;
             videoArea.innerHTML = '';
