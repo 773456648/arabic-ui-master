@@ -135,7 +135,6 @@
             box-shadow: 0 0 50px var(--gold);
         }
         
-        /* شبكة الفيديو الجماعية (Video Grid) */
         #videoArea {
             display: none;
             width: 100%;
@@ -360,9 +359,7 @@
         <button class="btn-enter" onclick="initFadi()">🚀 ادخل المنظومة</button>
     </div>
     
-    <!-- شبكة شاشات الفيديو الجماعية -->
     <div id="videoArea"></div>
-    
     <div id="chat"></div>
     <div id="audioContainer"></div>
     
@@ -383,12 +380,12 @@
 
     <script>
         let peer, myName, myRoom, myPeerId;
-        let conns = {}; // حفظ الاتصالات مع المعرفات
+        let conns = {};
         let activeCalls = {};
         let myStream = null;
         let isMicMuted = false;
         let isHost = false;
-        let peersList = {}; // قائمة أسماء الأعضاء المتصلين
+        let peersList = {};
         let currentFacingMode = 'user';
         let currentDeviceId = null;
         let isVideoCallActive = false;
@@ -400,7 +397,6 @@
         const chatBox = document.getElementById('chat');
         const toastContainer = document.getElementById('toastContainer');
         const videoArea = document.getElementById('videoArea');
-        const audioContainer = document.getElementById('audioContainer');
         
         const cfg = {
             config: {
@@ -414,7 +410,7 @@
             toast.textContent = msg;
             toast.style.borderRightColor = type === 'gold' ? '#FFD700' : '#00ffff';
             toastContainer.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
+            setTimeout(() => toast.remove(), 3500);
         }
 
         function notifyServerRoomEvent(action, password = '') {
@@ -542,9 +538,6 @@
             }
         }
 
-        // --- إدارة مكالمات الفيديو والصوت الجماعية المباشرة (مع توفير النت) ---
-
-        // دالة جديدة للتحكم في استهلاك الإنترنت أثناء المكالمة ومنع التقطيع
         function optimizeBandwidth(peerConnection) {
             if (!peerConnection) return;
             const senders = peerConnection.getSenders();
@@ -552,20 +545,72 @@
                 if (sender.track && sender.track.kind === 'video') {
                     const parameters = sender.getParameters();
                     if (!parameters.encodings) parameters.encodings = [{}];
-                    
-                    // تحديد أقصى معدل نقل بـ 600 كيلوبت (يحافظ على جودة الصورة ويوفر النت جداً)
                     parameters.encodings[0].maxBitrate = 600000; 
-                    sender.setParameters(parameters).catch(e => console.log('Bitrate tweak error:', e));
+                    sender.setParameters(parameters).catch(() => {});
                 }
             });
         }
 
+        async function resolveCameraDeviceId(targetFacingMode, excludeDeviceId = null) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cameras = devices.filter(d => d.kind === 'videoinput');
+            if (cameras.length <= 1) return null;
+
+            const backKeywords = ['back', 'rear', 'environment', 'خلف', '0'];
+            const frontKeywords = ['front', 'user', 'أمام', '1'];
+            const keywords = targetFacingMode === 'environment' ? backKeywords : frontKeywords;
+
+            const matched = cameras.find(d => {
+                const label = (d.label || '').toLowerCase();
+                return keywords.some(k => label.includes(k)) && d.deviceId !== excludeDeviceId;
+            });
+            if (matched && matched.deviceId) return matched.deviceId;
+
+            const currentIdx = cameras.findIndex(d => d.deviceId === excludeDeviceId);
+            const nextCam = cameras[(currentIdx + 1) % cameras.length];
+            return (nextCam && nextCam.deviceId) || null;
+        }
+
+        async function acquireVideoStream(facingMode, deviceId = null) {
+            const baseVideo = {
+                width: { ideal: 1280, max: 1280 },
+                height: { ideal: 720, max: 720 },
+                frameRate: { ideal: 15, max: 24 }
+            };
+
+            if (deviceId) {
+                try {
+                    return await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: { ...baseVideo, deviceId: { exact: deviceId } }
+                    });
+                } catch (_) {}
+            }
+
+            try {
+                return await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { ...baseVideo, facingMode: { exact: facingMode } }
+                });
+            } catch (_) {
+                return await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { ...baseVideo, facingMode: { ideal: facingMode } }
+                });
+            }
+        }
+
         function startGroupCall(isVideo) {
+            if (!window.isSecureContext) {
+                showToast('⚠️ فتح الكاميرا يتطلب HTTPS أو localhost', 'gold');
+                return;
+            }
+
             isVideoCallActive = isVideo;
             currentFacingMode = 'user';
             currentDeviceId = null;
 
-            // إضافة قيود الكاميرا والمايك لدقة ثابتة وموفرة للبيانات
             const mediaConstraints = {
                 audio: {
                     echoCancellation: true,
@@ -575,7 +620,7 @@
                     facingMode: { ideal: currentFacingMode },
                     width: { ideal: 1280, max: 1280 },
                     height: { ideal: 720, max: 720 },
-                    frameRate: { ideal: 15, max: 24 } // تقليل الإطارات يمنع التقطيع تماماً
+                    frameRate: { ideal: 15, max: 24 }
                 } : false
             };
 
@@ -600,7 +645,7 @@
 
             }).catch(err => {
                 isVideoCallActive = false;
-                showToast('❌ يتطلب الإذن للوصول للمايك والكاميرا', 'gold');
+                showToast('❌ تعذر فتح الكاميرا/المايك: ' + (err.name || ''), 'gold');
             });
         }
 
@@ -608,81 +653,22 @@
             if (!myStream || !isVideoCallActive) return;
 
             const nextFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
-            let newStream = null;
 
             try {
-                let targetDeviceId = null;
-
-                if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
-                    const devices = await navigator.mediaDevices.enumerateDevices();
-                    const cameras = devices.filter(d => d.kind === 'videoinput');
-
-                    if (cameras.length > 1) {
-                        const matched = cameras.find(d => {
-                            const label = (d.label || '').toLowerCase();
-                            if (nextFacingMode === 'environment') {
-                                return label.includes('back') || label.includes('rear') || label.includes('environment') || label.includes('خلف');
-                            }
-                            return label.includes('front') || label.includes('user') || label.includes('أمام');
-                        });
-
-                        if (matched && matched.deviceId && matched.deviceId !== currentDeviceId) {
-                            targetDeviceId = matched.deviceId;
-                        } else {
-                            const idx = cameras.findIndex(d => d.deviceId === currentDeviceId);
-                            const nextCam = cameras[(idx + 1) % cameras.length];
-                            if (nextCam && nextCam.deviceId) targetDeviceId = nextCam.deviceId;
-                        }
-                    }
-                }
-
-                if (targetDeviceId) {
-                    try {
-                        newStream = await navigator.mediaDevices.getUserMedia({
-                            audio: false,
-                            video: {
-                                deviceId: { exact: targetDeviceId },
-                                width: { ideal: 1280 },
-                                height: { ideal: 720 },
-                                frameRate: { ideal: 15, max: 24 }
-                            }
-                        });
-                    } catch (_) {
-                        newStream = null;
-                    }
-                }
-
-                if (!newStream) {
-                    try {
-                        newStream = await navigator.mediaDevices.getUserMedia({
-                            audio: false,
-                            video: {
-                                facingMode: { exact: nextFacingMode },
-                                width: { ideal: 1280 },
-                                height: { ideal: 720 },
-                                frameRate: { ideal: 15, max: 24 }
-                            }
-                        });
-                    } catch (_) {
-                        newStream = await navigator.mediaDevices.getUserMedia({
-                            audio: false,
-                            video: { facingMode: nextFacingMode }
-                        });
-                    }
-                }
-
+                const targetDeviceId = await resolveCameraDeviceId(nextFacingMode, currentDeviceId);
+                const newStream = await acquireVideoStream(nextFacingMode, targetDeviceId);
                 const newVideoTrack = newStream.getVideoTracks()[0];
                 const oldVideoTrack = myStream.getVideoTracks()[0];
 
-                Object.values(activeCalls).forEach(call => {
+                await Promise.all(Object.values(activeCalls).map(async call => {
                     if (call.peerConnection) {
                         const sender = call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
                         if (sender) {
-                            sender.replaceTrack(newVideoTrack).catch(() => {});
+                            await sender.replaceTrack(newVideoTrack).catch(() => {});
                         }
                         optimizeBandwidth(call.peerConnection);
                     }
-                });
+                }));
 
                 if (oldVideoTrack) {
                     oldVideoTrack.stop();
@@ -693,14 +679,18 @@
                 const localCard = document.getElementById('vid-card-' + myPeerId);
                 if (localCard) {
                     const localVideo = localCard.querySelector('video');
-                    if (localVideo) localVideo.srcObject = myStream;
+                    if (localVideo) {
+                        localVideo.srcObject = null;
+                        localVideo.srcObject = myStream;
+                        localVideo.play().catch(() => {});
+                    }
                 }
 
                 currentFacingMode = nextFacingMode;
                 currentDeviceId = (newVideoTrack.getSettings && newVideoTrack.getSettings().deviceId) || targetDeviceId || null;
                 showToast(currentFacingMode === 'environment' ? '📷 الكاميرا الخلفية' : '🤳 الكاميرا الأمامية', 'info');
             } catch (err) {
-                showToast('❌ تعذر تبديل الكاميرا على هذا الجهاز', 'gold');
+                showToast('❌ تعذر تبديل الكاميرا: ' + (err.name || 'غير مدعوم'), 'gold');
             }
         }
 
@@ -711,13 +701,13 @@
                 currentFacingMode = 'user';
                 currentDeviceId = null;
                 
-                // تطبيق نفس القيود الموفرة للبيانات على المستلم أيضاً
                 const mediaConstraints = {
                     audio: {
                         echoCancellation: true,
                         noiseSuppression: true
                     },
                     video: isVideo ? {
+                        facingMode: { ideal: currentFacingMode },
                         width: { ideal: 1280, max: 1280 },
                         height: { ideal: 720, max: 720 },
                         frameRate: { ideal: 15, max: 24 }
@@ -750,7 +740,6 @@
         function setupCallStream(call) {
             activeCalls[call.peer] = call;
 
-            // تطبيق ضغط البيانات فوراً على الاتصال لمنع سحب الإنترنت بقوة
             if (call.peerConnection) {
                 optimizeBandwidth(call.peerConnection);
             }
@@ -832,8 +821,6 @@
                 showToast('⚠️ لا توجد مكالمة جارية للكتم', 'gold');
             }
         }
-
-        // --- التسجيلات المباشرة والمرفقات ---
 
         async function toggleVoiceRecord() {
             const recBtn = document.getElementById('recordBtn');
