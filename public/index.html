@@ -2,643 +2,574 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:search" content="غرفة مجموعة عربية خاصة للرسائل والملفات والرسائل الصوتية والمكالمات الجماعية المباشرة بين المتصفحات دون خادم. تتيح إنشاء غرفة برقم، ومشاركة الشاشة، وعرض الأعضاء وحالة المايك والكاميرا. واجهة داكنة بلمسة نحاسية.">
-<title>FADI ULTRA · غرفة المجموعة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>💎 FADI SYSTEM ULTRA | منظومة فادي الذهبية</title>
+<meta name="claude:search" content="منظومة دردشة جماعية ومكالمات صوت وفيديو مباشرة بين أعضاء غرفة خاصة، مع مشاركة الشاشة والملفات والرسائل الصوتية والإشعارات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap');
-:root{--ink:#0c0d10;--ink2:#15171c;--line:rgba(241,236,224,.09);--ivory:#f1ece0;--mute:#8d8a80;--brass:#d9b36c;--ember:#e0604e;--sage:#8fbf9a;--r:18px}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;background:var(--ink);color:var(--ivory);overflow:hidden;-webkit-tap-highlight-color:transparent}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-button:disabled{opacity:.35;cursor:default}
-
-/* ---------- login ---------- */
-.login{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(70% 60% at 50% 0%,#1d1a14 0%,var(--ink) 65%)}
-.card{width:min(380px,100%);display:flex;flex-direction:column;gap:14px}
-.mark{font-size:13px;letter-spacing:0;color:var(--brass)}
-.card h1{font-size:44px;font-weight:700;line-height:1.1;border-bottom:1px solid var(--brass);padding-bottom:14px}
-.card p{color:var(--mute);line-height:1.8;font-size:15px}
-.field{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:15px 16px;font-size:16px;width:100%;transition:border-color .2s}
-.field:focus{border-color:var(--brass);outline:none}
-.primary{background:var(--brass);color:#14110a;font-weight:700;font-size:17px;border-radius:14px;padding:15px;transition:transform .15s}
-.primary:active{transform:scale(.985)}
-.hint{font-size:13px;color:var(--mute)}
-
-/* ---------- app shell ---------- */
-#app{height:100%;display:flex;flex-direction:column;max-width:1000px;width:100%;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;gap:12px;padding:10px 4px 12px;border-bottom:1px solid var(--brass)}
-.title{display:flex;flex-direction:column;min-width:0}
-.title strong{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.title span{font-size:12px;color:var(--mute)}
-.roster{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
-.roster::-webkit-scrollbar{display:none}
-.chip{flex:none;font-size:13px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--ink2);white-space:nowrap}
-.chip.me{border-color:var(--brass);color:var(--brass)}
-.chip.live{border-color:var(--sage)}
-.btn-leave{font-size:13px;color:var(--ember);padding:6px 4px;white-space:nowrap}
-
-/* ---------- stage (video) ---------- */
-#stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px 0;max-height:44vh;overflow:auto}
-.tile{position:relative;aspect-ratio:16/10;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.tile video{width:100%;height:100%;object-fit:cover;display:block}
-.tile .lbl{position:absolute;bottom:8px;inset-inline-start:8px;font-size:12px;background:rgba(0,0,0,.6);padding:3px 10px;border-radius:99px}
-
-/* ---------- chat ---------- */
-#chat{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 2px;scroll-behavior:smooth}
-.msg{max-width:80%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.6;word-wrap:break-word;overflow-wrap:anywhere;animation:in .22s ease-out}
-.msg.me{align-self:flex-start;background:#1f1c14;border:1px solid rgba(217,179,108,.25);border-top-right-radius:4px}
-.msg.them{align-self:flex-end;background:var(--ink2);border:1px solid var(--line);border-top-left-radius:4px}
-.msg b{display:block;font-size:12px;color:var(--brass);font-weight:600;margin-bottom:3px}
-.msg time{display:block;font-size:11px;color:var(--mute);margin-top:4px}
-.msg img,.msg video{max-width:100%;border-radius:10px;margin-top:6px;display:block}
-.msg audio{width:100%;margin-top:6px;min-width:220px}
-.msg .file{display:inline-block;margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--ink);border:1px dashed var(--brass);color:var(--brass);text-decoration:none;font-size:14px}
-.mention{color:var(--brass);font-weight:600}
-.sys{align-self:center;font-size:13px;color:var(--mute);padding:4px 10px}
-#typing{height:18px;font-size:12px;color:var(--mute);padding:0 6px;opacity:0;transition:opacity .2s}
-#typing.show{opacity:1}
-@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-
-/* ---------- dock ---------- */
-.dock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:8px}
-.ico{width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);border:1px solid var(--line);font-size:18px;display:grid;place-items:center;transition:border-color .15s,background .15s}
-.ico:hover:not(:disabled){border-color:var(--brass)}
-.ico.off{border-color:var(--ember);color:var(--ember)}
-.ico.live{background:var(--ember);border-color:var(--ember);color:#fff;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,96,78,.5)}50%{box-shadow:0 0 0 8px rgba(224,96,78,0)}}
-#msg{flex:1;min-width:120px;background:transparent;border:0;padding:10px 8px;font-size:16px}
-#msg:focus{outline:none}
-#msg::placeholder{color:var(--mute)}
-.send{background:var(--brass);color:#14110a;font-weight:700;border-radius:999px;padding:11px 20px;flex:none}
-
-/* ---------- toasts & incoming ---------- */
-#toasts{position:fixed;bottom:88px;inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:50}
-.toast{background:var(--ink2);border:1px solid var(--brass);padding:10px 16px;border-radius:12px;font-size:14px;animation:in .2s;max-width:90%}
-.toast.warn{border-color:var(--ember)}
-.incoming{position:fixed;top:14px;inset-inline:0;margin:auto;width:min(360px,calc(100% - 24px));background:var(--ink2);border:1px solid var(--brass);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:10px;z-index:60;box-shadow:0 20px 40px rgba(0,0,0,.5)}
-.incoming p{flex:1;font-size:15px}
-.incoming button{padding:9px 14px;border-radius:10px;font-weight:700;font-size:14px}
-.acc{background:var(--sage);color:#0f1a12}
-.dec{background:var(--ink);border:1px solid var(--line)!important}
+:root{--gold:#FFD700;--gold2:#FFA500;--neon:#00ffff;--bg:#0A0C0F;--card:#1A1E24;--input:#2A2F36;--red:#ff4444;color-scheme:dark;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Tajawal,'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:12px;overflow-x:hidden;position:relative;padding:calc(15px + env(safe-area-inset-top,0px)) 15px calc(15px + env(safe-area-inset-bottom,0px))}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 30%,rgba(255,215,0,.1),transparent 30%),radial-gradient(circle at 80% 70%,rgba(0,255,255,.1),transparent 40%)}
+.header,.box,#chat,.input-row,#members,#videoArea,#typing{position:relative;z-index:10}
+.header{text-align:center;padding:15px;border-radius:30px;border:2px solid var(--gold);background:rgba(26,30,36,.7);box-shadow:0 0 30px rgba(255,215,0,.3)}
+.header h1{font-size:30px;font-weight:900;background:linear-gradient(45deg,#FFD700,#00ffff,#FFD700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.role-badge{display:inline-block;padding:6px 22px;background:linear-gradient(45deg,var(--gold),#CCAC00);color:#000;font-weight:bold;border-radius:50px;font-size:15px;box-shadow:0 0 20px var(--gold)}
+.sub{margin-top:8px;font-size:14px;color:#ccc;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ghost{background:none;border:1px solid var(--red);color:var(--red);border-radius:20px;padding:3px 12px;cursor:pointer;font-size:13px}
+.box{background:var(--card);border:2px solid var(--neon);border-radius:30px;padding:30px;box-shadow:0 0 40px rgba(0,255,255,.3)}
+.setup input{width:100%;padding:18px;margin:10px 0;background:var(--input);border:2px solid transparent;border-radius:20px;color:#fff;font-size:18px;text-align:center;font-weight:bold;transition:.3s}
+.setup input:focus{border-color:var(--gold);box-shadow:0 0 25px var(--gold);outline:none}
+.btn-enter{width:100%;padding:18px;background:linear-gradient(45deg,var(--gold),var(--gold2));border:none;border-radius:20px;color:#000;font-weight:bold;font-size:20px;cursor:pointer;margin-top:15px;box-shadow:0 0 30px var(--gold);transition:.3s}
+.btn-enter:hover{transform:scale(1.02)}
+.btn-enter.no{background:var(--red);color:#fff;box-shadow:0 0 20px var(--red)}
+#videoArea{display:none;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.video-card{position:relative;background:#000;border-radius:20px;border:2px solid var(--gold);overflow:hidden;aspect-ratio:4/3;box-shadow:0 0 20px rgba(255,215,0,.3)}
+.video-card video{width:100%;height:100%;object-fit:cover}
+.user-label{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.7);color:var(--gold);padding:4px 12px;border-radius:12px;font-size:12px;font-weight:bold;border:1px solid var(--gold)}
+#members{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:0}
+.chip{background:var(--input);border:1px solid var(--neon);border-radius:20px;padding:4px 12px;font-size:13px}
+#chat{flex:1;display:flex;flex-direction:column;gap:10px;background:rgba(26,30,36,.8);backdrop-filter:blur(10px);border-radius:25px;padding:20px;overflow-y:auto;border:2px solid var(--neon);box-shadow:0 0 30px rgba(0,255,255,.2);min-height:260px;max-height:430px}
+.msg{padding:10px 16px;border-radius:20px;max-width:85%;font-size:16px;line-height:1.5;word-wrap:break-word;animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.msg.me{background:linear-gradient(135deg,#1D2A35,#0F1A24);align-self:flex-start;border-right:5px solid var(--neon)}
+.msg.other{background:linear-gradient(135deg,#2A2F36,#1A1F26);align-self:flex-end;border-left:5px solid var(--gold)}
+.msg.sys{background:rgba(255,215,0,.15);align-self:center;border:2px solid var(--gold);color:var(--gold);font-size:14px;max-width:80%;text-align:center}
+.msg b{color:var(--gold);font-size:14px;display:block;margin-bottom:4px}
+.msg b small{color:#888;font-weight:normal;margin-right:6px}
+.mention{background:rgba(255,215,0,.2);padding:2px 6px;border-radius:10px;color:var(--gold)}
+.media{max-width:100%;border-radius:15px;margin-top:5px;border:2px solid var(--neon)}
+.dl{display:block;background:var(--input);padding:10px;border-radius:10px;margin-top:5px;text-align:center;border:1px solid var(--gold);color:var(--gold);text-decoration:none;font-weight:bold}
+audio{width:100%;margin-top:5px}
+#typing{min-height:18px;font-size:13px;color:#aaa;padding:0 15px}
+.input-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);padding:12px 15px;border-radius:40px;border:2px solid var(--gold);box-shadow:0 0 30px rgba(255,215,0,.3)}
+.tool-btn{width:42px;height:42px;border-radius:50%;background:var(--input);border:2px solid var(--gold);color:var(--gold);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0}
+.tool-btn:hover{transform:scale(1.1);background:var(--gold);color:#000}
+.tool-btn.off,.tool-btn.rec{background:var(--red);border-color:#fff;color:#fff}
+.tool-btn.on{background:var(--neon);border-color:var(--neon);color:#000}
+.tool-btn.danger{background:var(--red);border-color:#fff;color:#fff}
+#msgInput{flex:1;min-width:140px;padding:14px;background:var(--input);border:2px solid transparent;border-radius:30px;color:#fff;font-size:16px;text-align:right}
+#msgInput:focus{border-color:var(--neon);box-shadow:0 0 20px var(--neon);outline:none}
+.btn-send{background:linear-gradient(45deg,var(--gold),var(--gold2));border:none;border-radius:40px;padding:12px 20px;color:#000;font-weight:bold;font-size:16px;cursor:pointer;box-shadow:0 0 20px var(--gold);min-width:80px}
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--card);border-right:5px solid var(--gold);padding:12px 22px;border-radius:20px;font-weight:bold;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:slide .3s}
+@keyframes slide{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9998;padding:20px}
+.modal.show{display:flex}
+.modal-box{background:var(--card);border:2px solid var(--gold);border-radius:25px;padding:25px;width:min(420px,100%);text-align:center;box-shadow:0 0 40px rgba(255,215,0,.4)}
+.modal-box p{font-size:18px;font-weight:bold;margin-bottom:10px}
+.modal-box .row{display:flex;gap:10px}
+.modal-box .row button{flex:1}
+@media (max-width:500px){.header h1{font-size:24px}.box{padding:20px}.msg{max-width:95%}}
 </style>
 </head>
 <body>
-
-<section class="login" id="login">
-  <div class="card">
-    <div class="mark">FADI · ULTRA</div>
-    <h1>غرفة المجموعة</h1>
-    <p>رسائل وملفات ومكالمات مباشرة. لا تُحفظ الرسائل على أي خادم، والغرفة تُنشأ تلقائياً إن لم تكن موجودة.</p>
-    <input class="field" id="uName" placeholder="اسمك" maxlength="24" autocomplete="off">
-    <input class="field" id="uRoom" placeholder="رقم الغرفة" maxlength="32" autocomplete="off">
-    <button class="primary" id="loginBtn">ادخل الغرفة</button>
-    <span class="hint">شارك رقم الغرفة مع من تريد أن يدخل معك.</span>
-  </div>
-</section>
-
-<div id="app" hidden>
-  <header class="top">
-    <div class="title"><strong id="roomTitle"></strong><span id="roleTag"></span></div>
-    <div class="roster" id="roster"></div>
-    <button class="btn-leave" id="bLeave">مغادرة</button>
-  </header>
-  <section id="stage" hidden></section>
-  <main id="chat"></main>
-  <div id="typing"></div>
-  <footer class="dock">
-    <button class="ico" id="bFile" title="إرفاق ملف">📎</button>
-    <button class="ico" id="bVoice" title="رسالة صوتية">🎙️</button>
-    <button class="ico" id="bCall" title="بدء المكالمة أو إنهاؤها">📞</button>
-    <button class="ico" id="bMic" title="المايك" disabled>🎤</button>
-    <button class="ico" id="bCam" title="الكاميرا" disabled>📷</button>
-    <button class="ico" id="bShare" title="مشاركة الشاشة" disabled>🖥️</button>
-    <button class="ico" id="bFlip" title="تبديل الكاميرا" hidden>🔄</button>
-    <input id="msg" placeholder="اكتب رسالتك..." maxlength="2000" autocomplete="off">
-    <button class="send" id="bSend">إرسال</button>
-  </footer>
-</div>
-
-<input type="file" id="file" hidden>
-<div class="incoming" id="incoming" hidden>
-  <p id="incText"></p>
-  <button class="acc" id="accept">رد</button>
-  <button class="dec" id="decline">تجاهل</button>
-</div>
 <div id="toasts"></div>
+
+<div class="header">
+  <h1>👑 FADI SYSTEM ULTRA 👑</h1>
+  <span class="role-badge" id="role">منتظر الدخول...</span>
+  <div class="sub"><span id="roomLabel"></span><span>👥 <span id="count">0</span></span><button class="ghost" onclick="leaveRoom()">🚪 خروج</button></div>
+</div>
+
+<div class="box setup" id="setup">
+  <input type="text" id="userName" placeholder="الاسم الثلاثي" autocomplete="off">
+  <input type="text" id="roomNum" placeholder="رقم الغرفة" autocomplete="off" onkeydown="if(event.key==='Enter')initFadi()">
+  <button class="btn-enter" onclick="initFadi()">🚀 ادخل المنظومة</button>
+</div>
+
+<div id="videoArea"></div>
+<div id="members"></div>
+<div id="chat"></div>
+<div id="typing"></div>
+
+<input type="file" id="fileInput" hidden onchange="onFile(event)">
+<div class="input-row" id="inputSection" style="display:none">
+  <button class="tool-btn" title="مرفقات وملفات" onclick="$('fileInput').click()">📎</button>
+  <button class="tool-btn" id="recordBtn" title="رسالة صوتية" onclick="toggleVoice()">🎙️</button>
+  <button class="tool-btn" id="micBtn" title="كتم/تشغيل المايك" onclick="toggleMic()">🎤</button>
+  <button class="tool-btn" title="مكالمة صوتية جماعية" onclick="startGroupCall(false)">📞</button>
+  <button class="tool-btn" title="مكالمة فيديو جماعية" onclick="startGroupCall(true)">🎥</button>
+  <button class="tool-btn" id="camBtn" title="تشغيل/إيقاف الكاميرا" onclick="toggleCam()" style="display:none">📷</button>
+  <button class="tool-btn" id="screenBtn" title="مشاركة الشاشة" onclick="toggleScreen()" style="display:none">🖥️</button>
+  <button class="tool-btn" id="switchCamBtn" title="تبديل الكاميرا" onclick="switchCamera()" style="display:none">🔄</button>
+  <button class="tool-btn danger" id="endCallBtn" title="إنهاء المكالمة" onclick="endCall()" style="display:none">🛑</button>
+  <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+  <button class="btn-send" onclick="send()">إرسال</button>
+</div>
+
+<div class="modal" id="callModal">
+  <div class="modal-box">
+    <p id="callText"></p>
+    <div class="row">
+      <button class="btn-enter" onclick="acceptCall()">✅ رد</button>
+      <button class="btn-enter no" onclick="declineCall()">❌ رفض</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
-const RTC = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } };
-const coarse = matchMedia('(pointer:coarse)').matches;
-const S = {
-  peer: null, id: '', name: '', room: '', host: false,
-  stream: null, screen: null, facing: 'user', mic: true, cam: false,
-  conns: new Map(), calls: new Map(), members: new Map(),
-  pending: null, typingAt: 0, tt: null, rec: null, chunks: [], ac: null, unread: 0
-};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const cfg = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
+const baseTitle = document.title;
 
-/* ---------- helpers ---------- */
-function toast(text, kind = '') {
+let peer = null, myName = '', myRoom = '', myPeerId = '', isHost = false;
+let conns = {}, connecting = {}, activeCalls = {}, peersList = {};
+let callQueue = [], pendingCall = null;
+let myStream = null, screenStream = null, isVideoCallActive = false, facing = 'user', switching = false;
+let recorder = null, chunks = [], recording = false;
+let history_ = [], seen = new Set(), typingTimer = null, lastTyping = 0, unread = 0, audioCtx = null;
+
+/* ---------- أدوات عامة ---------- */
+function toast(msg, gold) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  t.style.borderRightColor = gold ? '#FFD700' : '#00ffff';
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function sys(text) { addEl(`<div class="msg sys">⚡ ${esc(text)}</div>`); }
+function addEl(html) {
   const d = document.createElement('div');
-  d.className = 'toast ' + kind;
-  d.textContent = text;
-  $('toasts').append(d);
-  setTimeout(() => d.remove(), 3000);
+  d.innerHTML = html;
+  chatBox().appendChild(d.firstElementChild);
+  chatBox().scrollTop = chatBox().scrollHeight;
 }
-function stamp(parent) {
-  const t = document.createElement('time');
-  t.textContent = new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
-  parent.append(t);
-}
-function scrollChat() { const c = $('chat'); c.scrollTop = c.scrollHeight; }
-function sysLine(text) {
-  const d = document.createElement('div');
-  d.className = 'sys';
-  d.textContent = text;
-  $('chat').append(d);
-  scrollChat();
-}
-function myState() {
-  return { call: !!S.stream, mic: S.stream ? S.mic : false, cam: S.cam, sharing: !!S.screen };
-}
-function send(c, obj) { if (c.open) c.send(obj); }
-function broadcast(obj) { S.conns.forEach(c => send(c, obj)); }
-function announce() {
-  const me = S.members.get(S.id);
-  if (me) Object.assign(me, myState());
-  renderRoster();
-  broadcast({ t: 'state', ...myState() });
-  setCallUI();
-}
-
-/* ---------- joining ---------- */
-$('loginBtn').onclick = start;
-$('uRoom').onkeydown = e => { if (e.key === 'Enter') start(); };
-
-function start() {
-  const name = $('uName').value.trim().slice(0, 24);
-  const room = $('uRoom').value.trim().slice(0, 32);
-  if (!name || !room) return toast('اكتب اسمك ورقم الغرفة', 'warn');
-  if (!window.Peer) return toast('تعذر تحميل مكتبة الاتصال، تحقق من الإنترنت', 'warn');
-  S.name = name; S.room = room;
-  $('loginBtn').disabled = true;
-  $('loginBtn').textContent = 'جاري الاتصال...';
-  claim(room);
-}
-function claim(id) {
-  const p = new Peer(id, RTC);
-  S.peer = p;
-  p.on('open', pid => { S.id = pid; S.host = true; ready(); });
-  p.on('error', e => {
-    if (e.type === 'unavailable-id') { p.destroy(); guest(); }
-    else fail(e.type);
-  });
-}
-function guest() {
-  const id = S.room + '-' + Math.random().toString(36).slice(2, 7);
-  const p = new Peer(id, RTC);
-  S.peer = p;
-  p.on('open', pid => {
-    S.id = pid; S.host = false; ready();
-    bind(p.connect(S.room, { reliable: true }));
-  });
-  p.on('error', e => fail(e.type));
-}
-function fail(type) {
-  toast('⚠️ تعذر الاتصال (' + type + ')', 'warn');
-  $('loginBtn').disabled = false;
-  $('loginBtn').textContent = 'ادخل الغرفة';
-}
-function ready() {
-  const p = S.peer;
-  p.on('connection', bind);
-  p.on('call', onCall);
-  p.on('disconnected', () => p.reconnect && p.reconnect());
-  $('login').hidden = true;
-  $('app').hidden = false;
-  $('roomTitle').textContent = '# ' + S.room;
-  $('roleTag').textContent = S.host ? '👑 زعيم الغرفة' : '👤 عضو';
-  S.members.set(S.id, { name: S.name, ...myState() });
-  renderRoster();
-  sysLine('دخلت الغرفة');
-  setCallUI();
-  window.onbeforeunload = () => 'هل تريد مغادرة الغرفة؟';
-}
-
-/* ---------- connections (full mesh) ---------- */
-function bind(c) {
-  if (!c) return;
-  const onOpen = () => {
-    S.conns.set(c.peer, c);
-    send(c, { t: 'hello', name: S.name, ...myState() });
-    if (S.stream) callPeer(c.peer);
-  };
-  if (c.open) onOpen(); else c.on('open', onOpen);
-  c.on('data', d => onData(d, c));
-  c.on('close', () => {
-    if (S.conns.get(c.peer) !== c) return;
-    S.conns.delete(c.peer);
-    const m = S.members.get(c.peer);
-    S.members.delete(c.peer);
-    dropCall(c.peer);
-    if (m) sysLine(m.name + ' غادر الغرفة');
-    renderRoster();
-  });
-  c.on('error', () => {});
-}
-
-function onData(d, c) {
-  switch (d.t) {
-    case 'hello':
-      S.members.set(c.peer, { name: d.name, call: d.call, mic: d.mic, cam: d.cam, sharing: d.sharing });
-      renderRoster();
-      // Share the known roster so newcomers mesh with everyone
-      send(c, {
-        t: 'roster',
-        list: [...S.members].filter(([id]) => id !== c.peer).map(([id, m]) => ({ id, ...m }))
-      });
-      break;
-    case 'roster':
-      d.list.forEach(m => {
-        if (m.id === S.id || S.conns.has(m.id)) return;
-        S.members.set(m.id, { name: m.name, call: m.call, mic: m.mic, cam: m.cam, sharing: m.sharing });
-        bind(S.peer.connect(m.id, { reliable: true }));
-      });
-      renderRoster();
-      break;
-    case 'state': {
-      const m = S.members.get(c.peer);
-      if (m) Object.assign(m, { call: d.call, mic: d.mic, cam: d.cam, sharing: d.sharing });
-      renderRoster();
-      break;
-    }
-    case 'msg': {
-      const name = S.members.get(c.peer)?.name || d.name;
-      addMsg(name, d.text, false);
-      notifyIncoming();
-      break;
-    }
-    case 'typing':
-      showTyping(S.members.get(c.peer)?.name || d.name);
-      break;
-    case 'file':
-    case 'voice':
-      addMedia(d, false);
-      notifyIncoming();
-      break;
-  }
-}
-
-/* ---------- roster & tiles ---------- */
-function renderRoster() {
-  const r = $('roster');
-  r.textContent = '';
-  S.members.forEach((m, id) => {
-    const c = document.createElement('span');
-    c.className = 'chip' + (id === S.id ? ' me' : '') + (m.call ? ' live' : '');
-    let icons = '';
-    if (m.call && !m.mic) icons += '🔇 ';
-    if (m.cam) icons += '📷 ';
-    if (m.sharing) icons += '🖥️ ';
-    c.textContent = icons + m.name;
-    r.append(c);
-  });
-  $('roleTag').textContent = (S.host ? '👑 زعيم الغرفة' : '👤 عضو') + ' · ' + S.members.size + ' في الغرفة';
-  refreshLabels();
-}
-function refreshLabels() {
-  document.querySelectorAll('.tile').forEach(t => {
-    const id = t.dataset.id;
-    const m = id === 'me' ? { name: S.name + ' (أنت)', mic: S.mic, call: true } : S.members.get(id);
-    const label = t.querySelector('.lbl');
-    if (!m || !label) return;
-    label.textContent = (m.call && m.mic === false ? '🔇 ' : '') + m.name;
-  });
-}
-function addTile(id, stream, me = false) {
-  let t = document.getElementById('tile-' + id);
-  if (!t) {
-    t = document.createElement('div');
-    t.className = 'tile';
-    t.id = 'tile-' + id;
-    t.dataset.id = id;
-    const v = document.createElement('video');
-    v.autoplay = true;
-    v.playsInline = true;
-    v.muted = me;
-    const l = document.createElement('div');
-    l.className = 'lbl';
-    t.append(v, l);
-    $('stage').append(t);
-  }
-  t.querySelector('video').srcObject = stream;
-  updateStage();
-  refreshLabels();
-}
-function dropTile(id) { document.getElementById('tile-' + id)?.remove(); updateStage(); }
-function updateStage() { $('stage').hidden = !$('stage').children.length; }
-
-/* ---------- messages & media ---------- */
-function addMsg(name, text, me) {
-  const d = document.createElement('div');
-  d.className = 'msg ' + (me ? 'me' : 'them');
-  if (!me) { const b = document.createElement('b'); b.textContent = name; d.append(b); }
-  const p = document.createElement('div');
-  text.split(/(@\S+)/).forEach(part => {
-    if (part.length > 1 && part[0] === '@') {
-      const s = document.createElement('span');
-      s.className = 'mention';
-      s.textContent = part;
-      p.append(s);
-      if (part.slice(1) === S.name && !me) toast('💬 ' + name + ' أشار إليك', '');
-    } else p.append(document.createTextNode(part));
-  });
-  d.append(p);
-  stamp(d);
-  $('chat').append(d);
-  scrollChat();
-}
-function addMedia(d, me) {
-  if (typeof d.data !== 'string' || !d.data.startsWith('data:')) return;
-  const box = document.createElement('div');
-  box.className = 'msg ' + (me ? 'me' : 'them');
-  if (!me) { const b = document.createElement('b'); b.textContent = d.name; box.append(b); }
-  if (d.t === 'voice') {
-    const a = document.createElement('audio');
-    a.controls = true; a.src = d.data;
-    box.append(a);
-  } else if (d.mime && d.mime.startsWith('image/')) {
-    const i = document.createElement('img');
-    i.src = d.data; i.alt = d.filename || '';
-    box.append(i);
-  } else if (d.mime && d.mime.startsWith('video/')) {
-    const v = document.createElement('video');
-    v.controls = true; v.src = d.data;
-    box.append(v);
-  } else {
-    const a = document.createElement('a');
-    a.className = 'file';
-    a.href = d.data;
-    a.download = d.filename || 'file';
-    a.textContent = '📥 ' + (d.filename || 'ملف');
-    box.append(a);
-  }
-  stamp(box);
-  $('chat').append(box);
-  scrollChat();
-}
-function sendMsg() {
-  const text = $('msg').value.trim();
-  if (!text) return;
-  addMsg(S.name, text, true);
-  broadcast({ t: 'msg', name: S.name, text });
-  $('msg').value = '';
-}
-function onTyping() {
-  if (Date.now() - S.typingAt > 1500) {
-    S.typingAt = Date.now();
-    broadcast({ t: 'typing', name: S.name });
-  }
-}
-function showTyping(name) {
-  const t = $('typing');
-  t.textContent = name + ' يكتب...';
-  t.classList.add('show');
-  clearTimeout(S.tt);
-  S.tt = setTimeout(() => t.classList.remove('show'), 2200);
-}
-function notifyIncoming() {
-  if (!document.hidden) return;
-  S.unread++;
-  document.title = '(' + S.unread + ') FADI ULTRA';
+function chatBox() { return $('chat'); }
+function sendAll(obj) { Object.values(conns).forEach(c => { if (c.open) c.send(obj); }); }
+function beep() {
   try {
-    S.ac = S.ac || new AudioContext();
-    const o = S.ac.createOscillator(), g = S.ac.createGain();
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.08, S.ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, S.ac.currentTime + 0.25);
-    o.connect(g).connect(S.ac.destination);
-    o.start(); o.stop(S.ac.currentTime + 0.25);
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.05;
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.15);
   } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { S.unread = 0; document.title = 'FADI ULTRA · غرفة المجموعة'; }
+  if (!document.hidden) { unread = 0; document.title = baseTitle; }
 });
 
+/* ---------- الدخول والاتصال ---------- */
+function initFadi() {
+  myName = $('userName').value.trim();
+  myRoom = $('roomNum').value.trim();
+  if (!myName || !myRoom) { toast('❌ اكتب اسمك ورقم الغرفة', true); return; }
+  $('setup').style.display = 'none';
+  $('inputSection').style.display = 'flex';
+  toast('⚡ جاري الاتصال...');
+  tryHost();
+}
+function tryHost() {
+  myPeerId = myRoom;
+  peer = new Peer(myPeerId, cfg);
+  peer.on('open', () => {
+    isHost = true;
+    $('role').textContent = '👑 زعيم المجموعة';
+    $('roomLabel').textContent = 'غرفة ' + myRoom;
+    sys('👑 أنت الزعيم.. الغرفة جاهزة للمتصلين');
+    toast('👑 أنت الزعيم', true);
+    setupPeer();
+    renderMembers();
+  });
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id') { peer.destroy(); joinRoom(); }
+    else toast('⚠️ خطأ اتصال: ' + err.type, true);
+  });
+}
+function joinRoom() {
+  isHost = false;
+  myPeerId = myRoom + '-' + Math.floor(1000 + Math.random() * 9000);
+  peer = new Peer(myPeerId, cfg);
+  peer.on('open', () => {
+    $('role').textContent = '👤 عضو في المجموعة';
+    $('roomLabel').textContent = 'غرفة ' + myRoom;
+    sys('✅ دخلت المجموعة بنجاح');
+    setupPeer();
+    connectTo(myRoom);
+    renderMembers();
+  });
+  peer.on('error', err => {
+    if (err.type === 'peer-unavailable') {
+      if (!Object.keys(conns).length) toast('⚠️ الزعيم غير متصل بهذه الغرفة', true);
+    } else toast('⚠️ خطأ اتصال: ' + err.type, true);
+  });
+}
+function setupPeer() {
+  peer.on('connection', c => handleConn(c));
+  peer.on('call', handleIncomingCall);
+  peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
+}
+function connectTo(id) {
+  if (conns[id] || connecting[id] || id === myPeerId) return;
+  connecting[id] = true;
+  handleConn(peer.connect(id, { reliable: true }));
+}
+function handleConn(c) {
+  c.on('open', () => {
+    conns[c.peer] = c;
+    delete connecting[c.peer];
+    c.send({ type: 'join', user: myName, peerId: myPeerId });
+  });
+  c.on('data', d => onData(d, c));
+  c.on('close', () => {
+    delete conns[c.peer];
+    delete connecting[c.peer];
+    if (peersList[c.peer]) {
+      sys(`🔻 غادر ${peersList[c.peer]} المجموعة`);
+      delete peersList[c.peer];
+    }
+    renderMembers();
+    removeVideo(c.peer);
+  });
+}
+function onData(d, c) {
+  switch (d.type) {
+    case 'join':
+      peersList[d.peerId] = d.user;
+      renderMembers();
+      sys(`${d.user} انضم للمجموعة`);
+      if (isHost) {
+        c.send({ type: 'peers_list', list: [{ id: myPeerId, name: myName }, ...Object.keys(conns).filter(id => id !== d.peerId).map(id => ({ id, name: peersList[id] }))] });
+        c.send({ type: 'history', list: history_.slice(-100) });
+      }
+      if (myStream && myPeerId < d.peerId) callPeer(d.peerId);
+      break;
+    case 'peers_list':
+      d.list.forEach(p => { if (p.id !== myPeerId) { peersList[p.id] = p.name; connectTo(p.id); } });
+      renderMembers();
+      break;
+    case 'history':
+      d.list.forEach(m => pushMsg(m, true));
+      break;
+    case 'msg': case 'file': case 'voice':
+      pushMsg(d);
+      break;
+    case 'typing':
+      showTyping(d.user);
+      break;
+  }
+}
+
+/* ---------- الأعضاء والكتابة ---------- */
+function renderMembers() {
+  const list = [{ name: myName + ' (أنت)', crown: isHost }];
+  Object.keys(peersList).forEach(id => list.push({ name: peersList[id], crown: id === myRoom }));
+  $('members').innerHTML = list.map(m => `<span class="chip">${m.crown ? '👑 ' : ''}${esc(m.name)}</span>`).join('');
+  $('count').textContent = list.length;
+}
+function showTyping(user) {
+  $('typing').textContent = `✍️ ${user} يكتب...`;
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => $('typing').textContent = '', 2500);
+}
+function notifyTyping() {
+  const now = Date.now();
+  if (now - lastTyping < 1500) return;
+  lastTyping = now;
+  sendAll({ type: 'typing', user: myName });
+}
+
+/* ---------- الرسائل ---------- */
+function publish(m) {
+  m.id = uid(); m.sid = myPeerId; m.user = myName; m.t = Date.now();
+  pushMsg(m);
+  sendAll(m);
+}
+function pushMsg(m, silent) {
+  if (!m.id || seen.has(m.id)) return;
+  seen.add(m.id);
+  history_.push(m);
+  if (history_.length > 200) history_.shift();
+  renderMsg(m);
+  if (silent || m.sid === myPeerId) return;
+  beep();
+  if (m.type === 'msg' && m.text.includes('@' + myName)) toast(`💬 ${m.user} أشار إليك`, true);
+  if (document.hidden) { unread++; document.title = `(${unread}) ${baseTitle}`; }
+}
+function renderMsg(m) {
+  const mine = m.sid === myPeerId;
+  const time = new Date(m.t).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+  let body = '';
+  if (m.type === 'msg') {
+    body = esc(m.text).replace(/@([^\s@]+)/g, '<span class="mention">@$1</span>');
+  } else if (m.type === 'voice') {
+    if (!isSafeData(m.data)) return;
+    body = `<audio controls src="${m.data}"></audio>`;
+  } else if (m.type === 'file') {
+    if (!isSafeData(m.data)) return;
+    const ft = String(m.ftype || '');
+    if (ft.startsWith('image/')) body = `<img class="media" src="${m.data}" alt="">`;
+    else if (ft.startsWith('video/')) body = `<video class="media" src="${m.data}" controls></video>`;
+    else body = `<a class="dl" href="${m.data}" download="${esc(m.name)}">📥 تحميل: ${esc(m.name)}</a>`;
+  }
+  addEl(`<div class="msg ${mine ? 'me' : 'other'}"><b>${esc(m.user)} <small>${time}</small></b>${body}</div>`);
+}
+function isSafeData(d) { return typeof d === 'string' && /^data:[\w.+-]+\/[\w.+-]+[;,]/.test(d); }
+function send() {
+  const i = $('msgInput');
+  const t = i.value.trim();
+  if (!t) return;
+  publish({ type: 'msg', text: t.slice(0, 2000) });
+  i.value = '';
+  i.focus();
+}
 function onFile(e) {
   const f = e.target.files[0];
   e.target.value = '';
   if (!f) return;
-  if (f.size > 5 * 1024 * 1024) return toast('الحد الأقصى 5 ميغابايت', 'warn');
+  if (f.size > 25e6) { toast('⚠️ الملف أكبر من 25MB', true); return; }
+  if (f.size > 10e6) toast('⏳ ملف كبير.. قد يستغرق لحظات');
   const r = new FileReader();
-  r.onload = () => {
-    const d = { t: 'file', name: S.name, filename: f.name, mime: f.type || 'application/octet-stream', data: r.result };
-    addMedia(d, true);
-    broadcast(d);
-  };
+  r.onload = () => publish({ type: 'file', name: f.name.slice(0, 120), ftype: f.type || 'application/octet-stream', data: r.result });
   r.readAsDataURL(f);
 }
 async function toggleVoice() {
-  if (S.rec) { S.rec.stop(); return; }
-  let st;
-  try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch { return toast('يلزم إذن الميكروفون', 'warn'); }
-  S.chunks = [];
-  const rec = new MediaRecorder(st);
-  S.rec = rec;
-  rec.ondataavailable = e => { if (e.data.size) S.chunks.push(e.data); };
-  rec.onstop = () => {
-    st.getTracks().forEach(t => t.stop());
-    S.rec = null;
-    $('bVoice').classList.remove('live');
-    const r = new FileReader();
-    r.onload = () => {
-      const d = { t: 'voice', name: S.name, mime: 'audio/webm', data: r.result };
-      addMedia(d, true);
-      broadcast(d);
-    };
-    r.readAsDataURL(new Blob(S.chunks, { type: 'audio/webm' }));
-  };
-  rec.start();
-  $('bVoice').classList.add('live');
-  toast('🔴 تسجيل... اضغط مرة أخرى للإرسال');
-}
-
-/* ---------- calls ---------- */
-async function getMedia(video) {
-  if (!navigator.mediaDevices) throw new Error('no media');
-  try {
-    return await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true },
-      video: video ? { facingMode: S.facing, width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 20, max: 24 } } : false
-    });
-  } catch (e) {
-    if (video) { toast('الكاميرا غير متاحة، سننتقل للصوت فقط', 'warn'); return getMedia(false); }
-    throw e;
+  const btn = $('recordBtn');
+  if (!recording) {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      recorder = new MediaRecorder(s);
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        s.getTracks().forEach(t => t.stop());
+        const r = new FileReader();
+        r.onload = () => publish({ type: 'voice', data: r.result });
+        r.readAsDataURL(new Blob(chunks, { type: 'audio/webm' }));
+      };
+      recorder.start();
+      recording = true;
+      btn.classList.add('rec');
+      btn.textContent = '⏹️';
+      toast('🔴 جاري التسجيل.. اضغط ثانية للإرسال');
+    } catch (e) { toast('❌ يلزم السماح بالمايك للتسجيل', true); }
+  } else {
+    recorder.stop();
+    recording = false;
+    btn.classList.remove('rec');
+    btn.textContent = '🎙️';
   }
 }
-function setupStream(st) {
-  S.stream = st;
-  S.mic = true;
-  S.cam = st.getVideoTracks().length > 0;
-  addTile('me', st, true);
+
+/* ---------- المكالمات ---------- */
+function getMedia(isVideo) {
+  return navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true },
+    video: isVideo ? { facingMode: { ideal: facing }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 15, max: 24 } } : false
+  });
 }
-async function toggleCall() {
-  if (S.stream) return endCall();
-  try { setupStream(await getMedia(true)); }
-  catch { return toast('يلزم إذن الميكروفون', 'warn'); }
-  S.conns.forEach((c, id) => callPeer(id));
-  announce();
-  toast('📞 المكالمة بدأت');
+async function startGroupCall(isVideo) {
+  if (!peer) return;
+  if (myStream) { toast('أنت في مكالمة بالفعل', true); return; }
+  try {
+    facing = 'user';
+    isVideoCallActive = isVideo;
+    myStream = await getMedia(isVideo);
+  } catch (e) {
+    isVideoCallActive = false;
+    toast('❌ يتطلب الإذن للمايك والكاميرا', true);
+    return;
+  }
+  startCallUI();
+  Object.keys(conns).forEach(id => callPeer(id));
+  sys(isVideo ? '📹 بدأت مكالمة الفيديو الجماعية' : '📞 بدأت المكالمة الصوتية');
+}
+function startCallUI() {
+  $('videoArea').style.display = 'grid';
+  $('endCallBtn').style.display = 'flex';
+  ['switchCamBtn', 'camBtn', 'screenBtn'].forEach(id => $(id).style.display = isVideoCallActive ? 'flex' : 'none');
+  addVideo('local', myName + ' (أنت)', myStream, true);
 }
 function callPeer(id) {
-  if (!S.stream || S.calls.has(id)) return;
-  const c = S.peer.call(id, S.stream, { metadata: { name: S.name } });
-  if (c) watch(c);
+  if (!myStream || activeCalls[id] || id === myPeerId) return;
+  const call = peer.call(id, myStream, { metadata: { user: myName, video: isVideoCallActive } });
+  if (call) setupCall(call);
 }
-function watch(call) {
-  S.calls.set(call.peer, call);
-  call.on('stream', s => {
-    const m = S.members.get(call.peer);
-    if (!m && call.metadata?.name) S.members.set(call.peer, { name: call.metadata.name });
-    addTile(call.peer, s);
-  });
-  call.on('close', () => dropCall(call.peer));
-  call.on('error', () => dropCall(call.peer));
+function handleIncomingCall(call) {
+  if (myStream) { answerCall(call); return; }
+  callQueue.push(call);
+  if (!pendingCall) showNextCall();
 }
-function dropCall(id) {
-  S.calls.delete(id);
-  dropTile(id);
+function showNextCall() {
+  pendingCall = callQueue.shift() || null;
+  if (pendingCall) {
+    const v = pendingCall.metadata?.video;
+    $('callText').textContent = `📞 مكالمة ${v ? 'فيديو' : 'صوتية'} واردة من ${pendingCall.metadata?.user || 'عضو'}`;
+  }
+  $('callModal').classList.toggle('show', !!pendingCall);
 }
-function onCall(call) {
-  if (S.stream) { call.answer(S.stream); watch(call); return; }
-  S.pending = call;
-  $('incText').textContent = (call.metadata?.name || S.members.get(call.peer)?.name || 'عضو') + ' يدعوك للمكالمة';
-  $('incoming').hidden = false;
-  call.on('close', () => { if (S.pending === call) hideIncoming(); });
-}
-function hideIncoming() { $('incoming').hidden = true; S.pending = null; }
-$('decline').onclick = () => { S.pending?.close(); hideIncoming(); };
-$('accept').onclick = async () => {
-  const call = S.pending;
-  hideIncoming();
+async function acceptCall() {
+  const call = pendingCall;
   if (!call) return;
-  try { setupStream(await getMedia(true)); }
-  catch { return toast('يلزم إذن الميكروفون', 'warn'); }
-  call.answer(S.stream);
-  watch(call);
-  S.conns.forEach((c, id) => { if (id !== call.peer) callPeer(id); });
-  announce();
-};
+  try {
+    facing = 'user';
+    isVideoCallActive = !!call.metadata?.video;
+    myStream = await getMedia(isVideoCallActive);
+  } catch (e) {
+    call.close();
+    toast('❌ تعذر فتح الكاميرا أو المايك', true);
+    showNextCall();
+    return;
+  }
+  startCallUI();
+  answerCall(call);
+  callQueue.forEach(answerCall);
+  callQueue = [];
+  pendingCall = null;
+  showNextCall();
+}
+function declineCall() {
+  if (pendingCall) pendingCall.close();
+  showNextCall();
+}
+function answerCall(call) {
+  call.answer(myStream);
+  setupCall(call);
+}
+function setupCall(call) {
+  const old = activeCalls[call.peer];
+  activeCalls[call.peer] = call;
+  if (old && old !== call) old.close();
+  call.on('stream', s => {
+    addVideo(call.peer, call.metadata?.user || peersList[call.peer] || 'عضو', s, false);
+    optimizeBandwidth(call.peerConnection);
+  });
+  call.on('close', () => {
+    if (activeCalls[call.peer] === call) {
+      delete activeCalls[call.peer];
+      removeVideo(call.peer);
+    }
+  });
+}
+function optimizeBandwidth(pc) {
+  if (!pc) return;
+  pc.getSenders().forEach(s => {
+    if (s.track && s.track.kind === 'video') {
+      const p = s.getParameters();
+      if (!p.encodings) p.encodings = [{}];
+      p.encodings[0].maxBitrate = 600000;
+      s.setParameters(p).catch(() => {});
+    }
+  });
+}
+function addVideo(id, label, stream, isLocal) {
+  let card = document.getElementById('vid-' + id);
+  if (!card) {
+    card = document.createElement('div');
+    card.className = 'video-card';
+    card.id = 'vid-' + id;
+    card.innerHTML = `<video autoplay playsinline ${isLocal ? 'muted' : ''}></video><div class="user-label">${esc(label)}</div>`;
+    $('videoArea').appendChild(card);
+  }
+  const v = card.querySelector('video');
+  v.srcObject = stream;
+  v.play().catch(() => {});
+}
+function removeVideo(id) {
+  const card = document.getElementById('vid-' + id);
+  if (card) card.remove();
+  if (!$('videoArea').children.length) $('videoArea').style.display = 'none';
+}
 function endCall() {
-  stopShare();
-  S.calls.forEach(c => c.close());
-  S.calls.clear();
-  S.stream?.getTracks().forEach(t => t.stop());
-  S.stream = null;
-  S.cam = false;
-  document.querySelectorAll('.tile').forEach(t => t.remove());
-  updateStage();
-  announce();
-  toast('انتهت المكالمة');
+  const calls = Object.values(activeCalls);
+  activeCalls = {};
+  calls.forEach(c => c.close());
+  [myStream, screenStream].forEach(s => s && s.getTracks().forEach(t => t.stop()));
+  myStream = null; screenStream = null;
+  isVideoCallActive = false; switching = false; facing = 'user';
+  $('videoArea').innerHTML = '';
+  $('videoArea').style.display = 'none';
+  ['switchCamBtn', 'camBtn', 'screenBtn', 'endCallBtn'].forEach(id => $(id).style.display = 'none');
+  $('micBtn').classList.remove('off');
+  $('camBtn').classList.remove('off');
+  $('screenBtn').classList.remove('on');
+  toast('🔴 انتهت المكالمة الجماعية');
 }
 function toggleMic() {
-  const a = S.stream?.getAudioTracks()[0];
-  if (!a) return;
-  S.mic = !S.mic;
-  a.enabled = S.mic;
-  announce();
+  const t = myStream?.getAudioTracks()[0];
+  if (!t) { toast('⚠️ لا توجد مكالمة جارية', true); return; }
+  t.enabled = !t.enabled;
+  $('micBtn').classList.toggle('off', !t.enabled);
+  toast(t.enabled ? '🎤 الميكروفون يعمل' : '🔇 تم كتم الميكروفون');
 }
 function toggleCam() {
-  const v = S.stream?.getVideoTracks()[0];
-  if (!v) return toast('لا توجد كاميرا متاحة', 'warn');
-  S.cam = !S.cam;
-  v.enabled = S.cam;
-  announce();
-}
-async function flip() {
-  if (!S.stream || S.screen) return;
-  const old = S.stream.getVideoTracks()[0];
-  if (!old) return;
-  const next = S.facing === 'user' ? 'environment' : 'user';
-  try {
-    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: next } } });
-    const nt = ns.getVideoTracks()[0];
-    nt.enabled = old.enabled;
-    old.stop();
-    S.stream.removeTrack(old);
-    S.stream.addTrack(nt);
-    replaceVideo(nt);
-    S.facing = next;
-    addTile('me', S.stream, true);
-  } catch { toast('تعذر تبديل الكاميرا', 'warn'); }
+  const t = myStream?.getVideoTracks()[0];
+  if (!t) return;
+  t.enabled = !t.enabled;
+  $('camBtn').classList.toggle('off', !t.enabled);
+  toast(t.enabled ? '🎥 الكاميرا تعمل' : '🚫 الكاميرا متوقفة');
 }
 function replaceVideo(track) {
-  S.calls.forEach(c => {
+  Object.values(activeCalls).forEach(c => {
     const s = c.peerConnection?.getSenders().find(x => x.track && x.track.kind === 'video');
     if (s) s.replaceTrack(track).catch(() => {});
   });
 }
-async function toggleShare() {
-  if (S.screen) return stopShare();
-  if (!S.stream) return toast('ابدأ المكالمة أولاً', 'warn');
-  let ds;
-  try { ds = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }); }
-  catch { return; }
-  S.screen = ds;
-  const t = ds.getVideoTracks()[0];
-  t.onended = stopShare;
-  replaceVideo(t);
-  addTile('me', ds, true);
-  announce();
-  toast('🖥️ تشارك شاشتك الآن');
+async function toggleScreen() {
+  if (!myStream || !isVideoCallActive) { toast('ابدأ مكالمة فيديو أولاً', true); return; }
+  if (screenStream) { stopScreen(); return; }
+  try { screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true }); }
+  catch (e) { return; }
+  const tr = screenStream.getVideoTracks()[0];
+  tr.onended = stopScreen;
+  replaceVideo(tr);
+  addVideo('local', myName + ' (شاشتك)', screenStream, true);
+  $('screenBtn').classList.add('on');
 }
-function stopShare() {
-  if (!S.screen) return;
-  S.screen.getTracks().forEach(t => t.stop());
-  S.screen = null;
-  const cam = S.stream?.getVideoTracks()[0];
+function stopScreen() {
+  if (!screenStream) return;
+  screenStream.getTracks().forEach(t => t.stop());
+  screenStream = null;
+  const cam = myStream?.getVideoTracks()[0];
   if (cam) replaceVideo(cam);
-  if (S.stream) addTile('me', S.stream, true);
-  announce();
+  addVideo('local', myName + ' (أنت)', myStream, true);
+  $('screenBtn').classList.remove('on');
+}
+async function switchCamera() {
+  if (!myStream || !isVideoCallActive || switching || screenStream) return;
+  switching = true;
+  const next = facing === 'user' ? 'environment' : 'user';
+  const old = myStream.getVideoTracks()[0];
+  try {
+    if (old) { old.stop(); myStream.removeTrack(old); }
+    await new Promise(r => setTimeout(r, 250));
+    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: next }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 15, max: 24 } } });
+    const nt = ns.getVideoTracks()[0];
+    myStream.addTrack(nt);
+    replaceVideo(nt);
+    addVideo('local', myName + ' (أنت)', myStream, true);
+    facing = next;
+    toast(next === 'environment' ? '📷 الكاميرا الخلفية' : '🤳 الكاميرا الأمامية');
+  } catch (e) {
+    toast('❌ تعذر تبديل الكاميرا', true);
+    try {
+      const fs = await navigator.mediaDevices.getUserMedia({ video: true });
+      const ft = fs.getVideoTracks()[0];
+      myStream.addTrack(ft);
+      replaceVideo(ft);
+      addVideo('local', myName + ' (أنت)', myStream, true);
+    } catch (_) {}
+  } finally { switching = false; }
 }
 
-function setCallUI() {
-  const on = !!S.stream;
-  const call = $('bCall');
-  call.classList.toggle('live', on);
-  call.textContent = on ? '⏹' : '📞';
-  call.title = on ? 'إنهاء المكالمة' : 'بدء المكالمة';
-  $('bMic').disabled = !on;
-  $('bMic').textContent = S.mic || !on ? '🎤' : '🔇';
-  $('bMic').classList.toggle('off', on && !S.mic);
-  $('bCam').disabled = !on;
-  $('bCam').textContent = S.cam || !on ? '📷' : '🚫';
-  $('bCam').classList.toggle('off', on && !S.cam);
-  $('bShare').disabled = !on;
-  $('bShare').classList.toggle('live', !!S.screen);
-  $('bFlip').hidden = !(on && coarse);
+/* ---------- الخروج ---------- */
+function leaveRoom() {
+  endCall();
+  Object.values(conns).forEach(c => c.close());
+  if (peer) peer.destroy();
+  window.onbeforeunload = null;
+  location.reload();
 }
+window.onbeforeunload = () => "هل أنت متأكد من خروجك من المنظومة؟";
 
-/* ---------- wiring ---------- */
-$('bSend').onclick = sendMsg;
-$('msg').oninput = onTyping;
-$('msg').onkeydown = e => { if (e.key === 'Enter') sendMsg(); };
-$('bFile').onclick = () => $('file').click();
-$('file').onchange = onFile;
-$('bVoice').onclick = toggleVoice;
-$('bCall').onclick = toggleCall;
-$('bMic').onclick = toggleMic;
-$('bCam').onclick = toggleCam;
-$('bShare').onclick = toggleShare;
-$('bFlip').onclick = flip;
-$('bLeave').onclick = () => { window.onbeforeunload = null; location.reload(); };
+/* ---------- ربط الأحداث ---------- */
+$('msgInput').addEventListener('input', notifyTyping);
 </script>
 </body>
 </html>
