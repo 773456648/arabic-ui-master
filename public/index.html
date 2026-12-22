@@ -1,584 +1,946 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>💎 FADI SYSTEM PRO | منظومة فادي الذهبية</title>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
-* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif; }
-:root { --gold:#FFD700; --gold-dark:#CCAC00; --neon:#00ffff; --dark-bg:#0A0C0F; --card-bg:#1A1E24; --input-bg:#2A2F36; }
-body { background: var(--dark-bg); color: #fff; min-height: 100vh; display: flex; flex-direction: column; padding: 15px; position: relative; overflow-x: hidden; }
-body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
-  background: radial-gradient(circle at 20% 30%, rgba(255,215,0,.1) 0%, transparent 30%), radial-gradient(circle at 80% 70%, rgba(0,255,255,.1) 0%, transparent 40%); }
-.header { text-align:center; padding:15px; background:rgba(26,30,36,.7); backdrop-filter:blur(10px); border-radius:30px; border:2px solid var(--gold); margin-bottom:12px; position:relative; z-index:10; box-shadow:0 0 30px rgba(255,215,0,.3); }
-.header h1 { font-size:32px; font-weight:900; background:linear-gradient(45deg,#FFD700,#00ffff,#FFD700); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:5px; }
-.role-badge { display:inline-block; padding:8px 25px; background:linear-gradient(45deg,var(--gold),var(--gold-dark)); color:#000; font-weight:bold; border-radius:50px; font-size:16px; box-shadow:0 0 20px var(--gold); }
-.top-bar { display:none; justify-content:center; gap:10px; margin-bottom:12px; position:relative; z-index:10; flex-wrap:wrap; }
-.top-bar button { background:var(--input-bg); color:var(--gold); border:2px solid var(--gold); border-radius:30px; padding:8px 18px; font-size:15px; font-weight:bold; cursor:pointer; }
-.top-bar button.danger { border-color:#ff4444; color:#ff4444; }
-.panel { display:none; background:var(--card-bg); border:2px solid var(--gold); border-radius:20px; padding:12px 20px; margin-bottom:12px; position:relative; z-index:10; }
-.panel ul { list-style:none; }
-.panel li { padding:6px 0; border-bottom:1px solid #333; font-size:15px; }
-.setup-box { background:var(--card-bg); border:2px solid var(--neon); border-radius:30px; padding:30px; box-shadow:0 0 40px rgba(0,255,255,.3); position:relative; z-index:10; margin-bottom:20px; }
-.setup-box input { width:100%; padding:18px; margin:10px 0; background:var(--input-bg); border:2px solid transparent; border-radius:20px; color:#fff; font-size:18px; text-align:center; font-weight:bold; transition:.3s; }
-.setup-box input:focus { border-color:var(--gold); box-shadow:0 0 25px var(--gold); outline:none; }
-.btn-enter { width:100%; padding:18px; background:linear-gradient(45deg,var(--gold),#FFA500); border:none; border-radius:20px; color:#000; font-weight:bold; font-size:22px; cursor:pointer; margin-top:15px; box-shadow:0 0 30px var(--gold); }
-#videoArea { display:none; width:100%; gap:15px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); margin-bottom:20px; z-index:10; position:relative; }
-.video-card { position:relative; background:#000; border-radius:20px; border:2px solid var(--gold); overflow:hidden; aspect-ratio:4/3; }
-.video-card video { width:100%; height:100%; object-fit:cover; }
-.video-card .user-label { position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,.7); color:var(--gold); padding:4px 12px; border-radius:12px; font-size:12px; font-weight:bold; border:1px solid var(--gold); }
-#chat { flex:1; background:rgba(26,30,36,.8); backdrop-filter:blur(10px); border-radius:25px; padding:20px; margin:15px 0; overflow-y:auto; display:flex; flex-direction:column; gap:10px; border:2px solid var(--neon); box-shadow:0 0 30px rgba(0,255,255,.2); z-index:10; min-height:300px; max-height:450px; }
-.msg { padding:12px 18px; border-radius:20px; max-width:85%; font-size:16px; line-height:1.5; word-wrap:break-word; animation:popIn .3s ease; }
-@keyframes popIn { from { transform:scale(.9); opacity:0; } to { transform:scale(1); opacity:1; } }
-.msg.me { background:linear-gradient(135deg,#1D2A35,#0F1A24); align-self:flex-start; border-right:5px solid var(--neon); }
-.msg.other { background:linear-gradient(135deg,#2A2F36,#1A1F26); align-self:flex-end; border-left:5px solid var(--gold); }
-.msg.sys { background:rgba(255,215,0,.15); align-self:center; border:2px solid var(--gold); color:var(--gold); font-size:14px; max-width:80%; text-align:center; }
-.msg b { color:var(--gold); font-size:14px; display:block; margin-bottom:5px; }
-.msg audio, .msg img, .msg video { display:block; width:100%; margin-top:5px; }
-.mention { background:#FFD70033; padding:2px 5px; border-radius:10px; color:var(--gold); }
-.ts { display:block; font-size:11px; opacity:.6; margin-top:4px; }
-.input-row { display:flex; gap:10px; align-items:center; background:var(--card-bg); padding:15px; border-radius:40px; border:2px solid var(--gold); box-shadow:0 0 30px rgba(255,215,0,.3); z-index:10; position:relative; margin-top:10px; flex-wrap:wrap; }
-.tool-btn { width:45px; height:45px; border-radius:50%; background:var(--input-bg); border:2px solid var(--gold); color:var(--gold); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.tool-btn:hover { background:var(--gold); color:#000; }
-#msgInput { flex:1; padding:15px; background:var(--input-bg); border:2px solid transparent; border-radius:30px; color:#fff; font-size:16px; direction:rtl; text-align:right; min-width:150px; }
-#msgInput:focus { border-color:var(--neon); box-shadow:0 0 20px var(--neon); outline:none; }
-.btn-send { background:linear-gradient(45deg,var(--gold),#FFA500); border:none; border-radius:40px; padding:12px 20px; color:#000; font-weight:bold; font-size:16px; cursor:pointer; min-width:80px; }
-#endCallBtn { background:#ff4444 !important; border-color:#fff !important; color:#fff !important; }
-#toastContainer { position:fixed; bottom:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
-.toast { background:var(--card-bg); border-right:5px solid var(--gold); padding:15px 25px; border-radius:20px; color:#fff; font-size:16px; font-weight:bold; box-shadow:0 10px 30px rgba(0,0,0,.5); animation:slideIn .3s; }
-@keyframes slideIn { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💎 FADI SYSTEM PRO | منظومة فادي الذهبية</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+        
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #CCAC00;
+            --neon: #00ffff;
+            --dark-bg: #0A0C0F;
+            --card-bg: #1A1E24;
+            --input-bg: #2A2F36;
+        }
+        
+        body {
+            background: var(--dark-bg);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.1) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(0, 255, 255, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 15px;
+            background: rgba(26, 30, 36, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            border: 2px solid var(--gold);
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #FFD700, #00ffff, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            margin-bottom: 5px;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 8px 25px;
+            background: linear-gradient(45deg, var(--gold), var(--gold-dark));
+            color: black;
+            font-weight: bold;
+            border-radius: 50px;
+            font-size: 16px;
+            box-shadow: 0 0 20px var(--gold);
+        }
+        
+        .setup-box {
+            background: var(--card-bg);
+            border: 2px solid var(--neon);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.3);
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            margin-bottom: 20px;
+        }
+        
+        .setup-box input {
+            width: 100%;
+            padding: 18px;
+            margin: 10px 0;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            color: white;
+            font-size: 18px;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .setup-box input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 25px var(--gold);
+            outline: none;
+        }
+        
+        .btn-enter {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, var(--gold), #FFA500);
+            border: none;
+            border-radius: 20px;
+            color: black;
+            font-weight: bold;
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
+            box-shadow: 0 0 30px var(--gold);
+        }
+        
+        .btn-enter:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 50px var(--gold);
+        }
+        
+        /* شبكة الفيديو الجماعية (Video Grid) */
+        #videoArea {
+            display: none;
+            width: 100%;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            margin-bottom: 20px;
+            z-index: 10;
+            position: relative;
+        }
+        
+        .video-card {
+            position: relative;
+            background: black;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            aspect-ratio: 4/3;
+        }
+        
+        .video-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-card .user-label {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--gold);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid var(--gold);
+        }
+        
+        #chat {
+            flex: 1;
+            background: rgba(26, 30, 36, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 2px solid var(--neon);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            z-index: 10;
+            min-height: 300px;
+            max-height: 450px;
+        }
+        
+        .msg {
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 85%;
+            font-size: 16px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: popIn 0.3s ease;
+        }
+        
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .msg.me {
+            background: linear-gradient(135deg, #1D2A35, #0F1A24);
+            align-self: flex-start;
+            border-right: 5px solid var(--neon);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.2);
+        }
+        
+        .msg.other {
+            background: linear-gradient(135deg, #2A2F36, #1A1F26);
+            align-self: flex-end;
+            border-left: 5px solid var(--gold);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+        }
+        
+        .msg.sys {
+            background: rgba(255, 215, 0, 0.15);
+            align-self: center;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-size: 14px;
+            max-width: 70%;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .msg b {
+            color: var(--gold);
+            font-size: 14px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 40px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            z-index: 10;
+            position: relative;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .tool-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--input-bg);
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .tool-btn:hover {
+            transform: scale(1.1);
+            background: var(--gold);
+            color: black;
+            box-shadow: 0 0 25px var(--gold);
+        }
+        
+        #msgInput {
+            flex: 1;
+            padding: 15px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            direction: rtl;
+            text-align: right;
+            min-width: 150px;
+        }
+        
+        #msgInput:focus {
+            border-color: var(--neon);
+            box-shadow: 0 0 20px var(--neon);
+            outline: none;
+        }
+        
+        .btn-send {
+            background: linear-gradient(45deg, var(--gold), #FFA500);
+            border: none;
+            border-radius: 40px;
+            padding: 12px 20px;
+            color: black;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 20px var(--gold);
+            min-width: 80px;
+        }
+        
+        #endCallBtn {
+            background: #ff4444 !important;
+            border-color: white !important;
+            color: white !important;
+        }
+        
+        #toastContainer {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .toast {
+            background: var(--card-bg);
+            border-right: 5px solid var(--gold);
+            padding: 15px 25px;
+            border-radius: 20px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: slideIn 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
 </head>
 <body>
-<div id="toastContainer"></div>
+    <div id="toastContainer"></div>
+    
+    <div class="header">
+        <h1>👑FADI SYSTEM ULTRA👑</h1>
+        <span class="role-badge" id="roleBadge">منتظر الدخول...</span>
+    </div>
+    
+    <div class="setup-box" id="setup">
+        <input type="text" id="userName" placeholder="الاسم الثلاثي" autocomplete="off">
+        <input type="text" id="roomNum" placeholder="رقم الغرفة" autocomplete="off">
+        <button class="btn-enter" onclick="initFadi()">🚀 ادخل المنظومة</button>
+    </div>
+    
+    <!-- شبكة شاشات الفيديو الجماعية -->
+    <div id="videoArea"></div>
+    
+    <div id="chat"></div>
+    <div id="audioContainer"></div>
+    
+    <input type="file" id="fileInput" style="display:none;" onchange="handleFileUpload(event)">
 
-<div class="header">
-  <h1>👑 FADI SYSTEM ULTRA 👑</h1>
-  <span class="role-badge" id="roleBadge">منتظر الدخول...</span>
-</div>
+    <div class="input-row" id="inputSection" style="display:none;">
+        <button class="tool-btn" title="مرفقات وملفات" onclick="document.getElementById('fileInput').click()">📎</button>
+        <button class="tool-btn" id="recordBtn" title="تسجيل رسالة صوتية" onclick="toggleVoiceRecord()">🎙️</button>
+        <button class="tool-btn" id="micBtn" title="كتم/تشغيل المايك" onclick="toggleMic()">🎤</button>
+        <button class="tool-btn" title="مكالمة صوتية جماعية" onclick="startGroupCall(false)">📞</button>
+        <button class="tool-btn" title="مكالمة فيديو جماعية" onclick="startGroupCall(true)">🎥</button>
+        <button class="tool-btn" id="switchCamBtn" title="تبديل الكاميرا" onclick="switchCamera()" style="display: none;">🔄</button>
+        <button class="tool-btn" id="endCallBtn" title="إنهاء المكالمة" onclick="endCall()" style="display: none;">🛑</button>
+        
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') send()">
+        <button class="btn-send" onclick="send()">إرسال</button>
+    </div>
 
-<div class="top-bar" id="topBar">
-  <button onclick="togglePanel()">👥 <span id="peerCount">0</span> أعضاء</button>
-  <button onclick="copyRoomLink()">🔗 نسخ رابط الغرفة</button>
-  <button class="danger" onclick="leaveRoom()">🚪 خروج</button>
-</div>
-<div class="panel" id="membersPanel"><ul id="membersUl"></ul></div>
+    <script>
+        let peer, myName, myRoom, myPeerId;
+        let conns = {}; // حفظ الاتصالات مع المعرفات
+        let activeCalls = {};
+        let myStream = null;
+        let isMicMuted = false;
+        let isHost = false;
+        let peersList = {}; // قائمة أسماء الأعضاء المتصلين
+        let currentFacingMode = 'user';
+        let isVideoCallActive = false;
+        let isSwitchingCamera = false;
 
-<div class="setup-box" id="setup">
-  <input type="text" id="userName" placeholder="الاسم الثلاثي" autocomplete="off" maxlength="30">
-  <input type="text" id="roomNum" placeholder="رقم الغرفة" autocomplete="off" maxlength="30">
-  <button class="btn-enter" onclick="initFadi()">🚀 ادخل المنظومة</button>
-</div>
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecordingVoice = false;
 
-<div id="videoArea"></div>
-<div id="chat"></div>
-
-<input type="file" id="fileInput" style="display:none" onchange="handleFileUpload(event)">
-
-<div class="input-row" id="inputSection" style="display:none;">
-  <button class="tool-btn" title="مرفقات وملفات" onclick="document.getElementById('fileInput').click()">📎</button>
-  <button class="tool-btn" id="recordBtn" title="تسجيل رسالة صوتية" onclick="toggleVoiceRecord()">🎙️</button>
-  <button class="tool-btn" id="micBtn" title="كتم/تشغيل المايك" onclick="toggleMic()">🎤</button>
-  <button class="tool-btn" title="مكالمة صوتية جماعية" onclick="startGroupCall(false)">📞</button>
-  <button class="tool-btn" title="مكالمة فيديو جماعية" onclick="startGroupCall(true)">🎥</button>
-  <button class="tool-btn" id="switchCamBtn" title="تبديل الكاميرا" onclick="switchCamera()" style="display:none;">🔄</button>
-  <button class="tool-btn" id="endCallBtn" title="إنهاء المكالمة" onclick="endCall()" style="display:none;">🛑</button>
-  <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter') send()">
-  <button class="btn-send" onclick="send()">إرسال</button>
-</div>
-
-<script>
-const MAX_FILE = 25 * 1024 * 1024;
-const MAX_HISTORY = 50;
-const $ = id => document.getElementById(id);
-const chatBox = $('chat'), videoArea = $('videoArea');
-const cfg = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } };
-
-let peer, myName, myRoom, myPeerId, isHost = false;
-let conns = {}, pending = {}, activeCalls = {}, peersList = {}, chatHistory = [];
-let myStream = null, joining = null;
-let isMicMuted = false, currentFacingMode = 'user', isVideoCallActive = false, isSwitchingCamera = false;
-let mediaRecorder, audioChunks = [], isRecordingVoice = false;
-
-const inCall = () => !!myStream;
-const roomId = () => 'fadi-' + myRoom;
-const now = () => new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-
-function showToast(msg, type = 'info') {
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.textContent = msg;
-  t.style.borderRightColor = type === 'gold' ? '#FFD700' : '#00ffff';
-  $('toastContainer').appendChild(t);
-  setTimeout(() => t.remove(), 3000);
-}
-
-function beep() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.value = 880; g.gain.value = 0.05;
-    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.15);
-  } catch (e) {}
-}
-
-function log(msg, type, user = null, attachmentHtml = null) {
-  const div = document.createElement('div');
-  div.className = `msg ${type}`;
-  if (type === 'sys') {
-    div.innerHTML = `⚡ ${esc(msg)}<span class="ts">${now()}</span>`;
-  } else {
-    const body = esc(msg || '').replace(/@([\w\u0600-\u06FF]+)/g, '<span class="mention">@$1</span>');
-    div.innerHTML = (user ? `<b>${esc(user)}</b>` : '') + (body ? `<div>${body}</div>` : '') + (attachmentHtml || '') + `<span class="ts">${now()}</span>`;
-  }
-  chatBox.appendChild(div);
-  chatBox.scrollTop = chatBox.scrollHeight;
-}
-
-function setRole(text) { $('roleBadge').textContent = text; }
-function togglePanel() { const p = $('membersPanel'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; }
-
-function renderPeers() {
-  const ul = $('membersUl');
-  ul.innerHTML = '';
-  Object.entries(peersList).forEach(([id, name]) => {
-    const li = document.createElement('li');
-    li.textContent = (id === myPeerId ? '⭐ ' : '🟢 ') + name + (id === myPeerId ? ' (أنت)' : '');
-    ul.appendChild(li);
-  });
-  $('peerCount').textContent = Object.keys(peersList).length;
-}
-
-function copyRoomLink() {
-  const text = myRoom;
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('✅ تم نسخ رقم الغرفة', 'gold')).catch(() => showToast('⚠️ انسخ الرقم يدوياً: ' + text, 'gold'));
-  else showToast('⚠️ انسخ الرقم يدوياً: ' + text, 'gold');
-}
-
-function initFadi() {
-  myName = $('userName').value.trim();
-  myRoom = $('roomNum').value.trim();
-  if (!myName || !myRoom) { showToast('❌ اكتب اسمك ورقم الغرفة', 'gold'); return; }
-  $('setup').style.display = 'none';
-  $('inputSection').style.display = 'flex';
-  $('topBar').style.display = 'flex';
-  showToast('⚡ جاري الاتصال...');
-  tryHost();
-}
-
-function tryHost() {
-  myPeerId = roomId();
-  peer = new Peer(myPeerId, cfg);
-  peer.on('open', () => {
-    isHost = true;
-    setRole('👑 زعيم المجموعة');
-    log('أنت الزعيم.. الغرفة جاهزة للمتصلين', 'sys');
-    showToast('👑 أنت الزعيم', 'gold');
-    peersList[myPeerId] = myName;
-    renderPeers();
-    setupPeerEvents();
-  });
-  peer.on('error', err => {
-    if (err.type === 'unavailable-id') { peer.destroy(); joinRoom(); }
-    else showToast('⚠️ خطأ اتصال: ' + err.type, 'gold');
-  });
-}
-
-function joinRoom() {
-  isHost = false;
-  myPeerId = roomId() + '-' + Math.floor(1000 + Math.random() * 9000);
-  peer = new Peer(myPeerId, cfg);
-  peer.on('open', () => {
-    setRole('👤 عضو في المجموعة');
-    log('دخلت المجموعة بنجاح', 'sys');
-    showToast('✅ تم الاتصال بالغرفة');
-    peersList[myPeerId] = myName;
-    renderPeers();
-    setupPeerEvents();
-    handleNewConnection(peer.connect(roomId(), { reliable: true }));
-  });
-  peer.on('error', err => {
-    if (err.type === 'peer-unavailable') showToast('❌ الغرفة غير موجودة أو الزعيم غير متصل', 'gold');
-    else showToast('⚠️ خطأ اتصال: ' + err.type, 'gold');
-  });
-}
-
-function setupPeerEvents() {
-  peer.on('connection', conn => handleNewConnection(conn));
-  peer.on('call', call => handleIncomingCall(call));
-}
-
-function handleNewConnection(c) {
-  const onOpen = () => {
-    delete pending[c.peer];
-    conns[c.peer] = c;
-    c.send({ type: 'join', user: myName, peerId: myPeerId });
-    if (inCall()) callPeer(c.peer);
-  };
-  if (c.open) onOpen(); else c.on('open', onOpen);
-  c.on('data', d => handleIncomingData(d, c));
-  c.on('close', () => {
-    const name = peersList[c.peer];
-    delete conns[c.peer];
-    delete pending[c.peer];
-    if (name) {
-      delete peersList[c.peer];
-      log(`${name} غادر المجموعة`, 'sys');
-      renderPeers();
-    }
-    removeVideoElement(c.peer);
-  });
-}
-
-function broadcastData(d) {
-  Object.values(conns).forEach(c => { if (c.open) c.send(d); });
-}
-
-function broadcastPeers() {
-  const list = Object.keys(peersList).map(id => ({ id, name: peersList[id] }));
-  broadcastData({ type: 'peers_list', list });
-}
-
-function handleIncomingData(d, conn) {
-  switch (d.type) {
-    case 'join':
-      if (!peersList[d.peerId]) { log(`${d.user} انضم للمجموعة`, 'sys'); beep(); }
-      peersList[d.peerId] = d.user;
-      renderPeers();
-      if (isHost) {
-        conn.send({ type: 'history', list: chatHistory });
-        broadcastPeers();
-      }
-      if (inCall()) callPeer(d.peerId);
-      break;
-
-    case 'peers_list':
-      d.list.forEach(item => {
-        if (item.id === myPeerId) return;
-        peersList[item.id] = item.name;
-        if (!conns[item.id] && !pending[item.id]) {
-          pending[item.id] = true;
-          handleNewConnection(peer.connect(item.id, { reliable: true }));
-        }
-      });
-      renderPeers();
-      break;
-
-    case 'history':
-      if (d.list.length) {
-        log('— سجل الرسائل السابقة —', 'sys');
-        d.list.forEach(m => log(m.text, m.user === myName ? 'me' : 'other', m.user));
-      }
-      break;
-
-    case 'msg':
-      log(d.text, 'other', d.user);
-      pushHistory(d);
-      beep();
-      if (d.text.includes('@' + myName)) showToast(`💬 ${d.user} أشار إليك`, 'gold');
-      break;
-
-    case 'file':
-    case 'voice':
-      renderMedia(d, 'other');
-      break;
-  }
-}
-
-function pushHistory(m) {
-  if (!isHost) return;
-  chatHistory.push({ text: m.text, user: m.user });
-  if (chatHistory.length > MAX_HISTORY) chatHistory.shift();
-}
-
-// ---------- Bandwidth ----------
-function optimizeBandwidth(pc) {
-  if (!pc) return;
-  pc.getSenders().forEach(sender => {
-    if (sender.track && sender.track.kind === 'video') {
-      const params = sender.getParameters();
-      if (!params.encodings) params.encodings = [{}];
-      params.encodings[0].maxBitrate = 600000;
-      sender.setParameters(params).catch(() => {});
-    }
-  });
-}
-
-// ---------- Calls (full mesh) ----------
-async function getLocalStream(isVideo) {
-  return navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true },
-    video: isVideo ? {
-      facingMode: { ideal: currentFacingMode },
-      width: { ideal: 1280, max: 1280 },
-      height: { ideal: 720, max: 720 },
-      frameRate: { ideal: 15, max: 24 }
-    } : false
-  });
-}
-
-function enterCallUI(isVideo) {
-  $('endCallBtn').style.display = 'flex';
-  $('switchCamBtn').style.display = isVideo ? 'flex' : 'none';
-  videoArea.style.display = 'grid';
-  addVideoElement(myPeerId, myName + ' (أنت)', myStream, true);
-}
-
-function callPeer(id) {
-  if (!myStream || activeCalls[id] || !peer) return;
-  const call = peer.call(id, myStream, { metadata: { user: myName, video: isVideoCallActive } });
-  setupCallStream(call);
-}
-
-async function startGroupCall(isVideo) {
-  if (inCall()) { showToast('⚠️ أنت في مكالمة بالفعل', 'gold'); return; }
-  if (!Object.keys(conns).length) { showToast('⚠️ لا يوجد أعضاء متصلين للاتصال بهم', 'gold'); return; }
-  try {
-    isVideoCallActive = isVideo;
-    currentFacingMode = 'user';
-    myStream = await getLocalStream(isVideo);
-    enterCallUI(isVideo);
-    Object.keys(conns).forEach(id => callPeer(id));
-    showToast(isVideo ? '📹 بدأت مكالمة الفيديو' : '📞 بدأت المكالمة الصوتية');
-  } catch (e) {
-    isVideoCallActive = false;
-    showToast('❌ يتطلب الإذن للوصول للمايك والكاميرا', 'gold');
-  }
-}
-
-function joinCallFlow(isVideo, caller) {
-  return (async () => {
-    if (!confirm(`📞 مكالمة واردة من ${caller || 'عضو'}.. هل تريد الرد؟`)) return false;
-    try {
-      isVideoCallActive = isVideo;
-      currentFacingMode = 'user';
-      myStream = await getLocalStream(isVideo);
-      enterCallUI(isVideo);
-      return true;
-    } catch (e) {
-      showToast('❌ تعذر فتح الكاميرا أو المايك', 'gold');
-      return false;
-    } finally {
-      joining = null;
-    }
-  })();
-}
-
-async function handleIncomingCall(call) {
-  if (!inCall()) {
-    if (!joining) joining = joinCallFlow(Boolean(call.metadata?.video), call.metadata?.user);
-    const ok = await joining;
-    if (!ok) { call.close(); return; }
-  }
-  call.answer(myStream);
-  setupCallStream(call);
-}
-
-function setupCallStream(call) {
-  activeCalls[call.peer] = call;
-  if (call.peerConnection) optimizeBandwidth(call.peerConnection);
-  call.on('stream', remote => {
-    optimizeBandwidth(call.peerConnection);
-    addVideoElement(call.peer, call.metadata?.user || peersList[call.peer] || 'عضو', remote, false);
-  });
-  call.on('close', () => {
-    if (activeCalls[call.peer] === call) delete activeCalls[call.peer];
-    removeVideoElement(call.peer);
-  });
-  call.on('error', () => {});
-}
-
-function addVideoElement(peerId, label, stream, isLocal) {
-  let card = document.getElementById('vid-card-' + peerId);
-  if (card) {
-    const v = card.querySelector('video');
-    if (v.srcObject !== stream) { v.srcObject = stream; v.play().catch(() => {}); }
-    return;
-  }
-  card = document.createElement('div');
-  card.className = 'video-card';
-  card.id = 'vid-card-' + peerId;
-  const video = document.createElement('video');
-  video.srcObject = stream;
-  video.autoplay = true;
-  video.playsInline = true;
-  if (isLocal) video.muted = true;
-  const tag = document.createElement('div');
-  tag.className = 'user-label';
-  tag.textContent = label;
-  card.appendChild(video);
-  card.appendChild(tag);
-  videoArea.appendChild(card);
-}
-
-function removeVideoElement(peerId) {
-  const card = document.getElementById('vid-card-' + peerId);
-  if (card) card.remove();
-  if (!videoArea.children.length) videoArea.style.display = 'none';
-}
-
-function endCall() {
-  Object.values(activeCalls).forEach(c => c.close());
-  activeCalls = {};
-  if (myStream) { myStream.getTracks().forEach(t => t.stop()); myStream = null; }
-  isVideoCallActive = false;
-  isSwitchingCamera = false;
-  isMicMuted = false;
-  currentFacingMode = 'user';
-  videoArea.innerHTML = '';
-  videoArea.style.display = 'none';
-  $('switchCamBtn').style.display = 'none';
-  $('endCallBtn').style.display = 'none';
-  setMicStyle(false);
-  showToast('🔴 انتهت المكالمة');
-}
-
-function setMicStyle(muted) {
-  const b = $('micBtn');
-  b.style.background = muted ? '#ff4444' : '';
-  b.style.color = muted ? '#fff' : '';
-  b.textContent = muted ? '🔇' : '🎤';
-}
-
-function toggleMic() {
-  if (!myStream) { showToast('⚠️ لا توجد مكالمة جارية للكتم', 'gold'); return; }
-  const t = myStream.getAudioTracks()[0];
-  if (!t) return;
-  t.enabled = !t.enabled;
-  isMicMuted = !t.enabled;
-  setMicStyle(isMicMuted);
-  showToast(isMicMuted ? '🔇 تم كتم الميكروفون' : '🎤 الميكروفون يعمل');
-}
-
-async function switchCamera() {
-  if (!myStream || !isVideoCallActive || isSwitchingCamera) return;
-  isSwitchingCamera = true;
-  const next = currentFacingMode === 'user' ? 'environment' : 'user';
-  const old = myStream.getVideoTracks()[0];
-  try {
-    if (old) { myStream.removeTrack(old); old.stop(); }
-    await new Promise(r => setTimeout(r, 250));
-    const s = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: next }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 15, max: 24 } }
-    });
-    const nt = s.getVideoTracks()[0];
-    myStream.addTrack(nt);
-    Object.values(activeCalls).forEach(call => {
-      const snd = call.peerConnection?.getSenders().find(x => x.track?.kind === 'video');
-      if (snd) snd.replaceTrack(nt).catch(() => {});
-    });
-    const v = document.querySelector('#vid-card-' + myPeerId + ' video');
-    if (v) { v.srcObject = myStream; v.play().catch(() => {}); }
-    currentFacingMode = next;
-    showToast(next === 'environment' ? '📷 الكاميرا الخلفية' : '🤳 الكاميرا الأمامية');
-  } catch (e) {
-    showToast('❌ تعذر تبديل الكاميرا', 'gold');
-  } finally {
-    isSwitchingCamera = false;
-  }
-}
-
-function leaveRoom() {
-  if (!confirm('هل تريد الخروج من الغرفة؟')) return;
-  endCall();
-  Object.values(conns).forEach(c => c.close());
-  conns = {}; pending = {}; peersList = {}; chatHistory = [];
-  if (peer) peer.destroy();
-  peer = null;
-  chatBox.innerHTML = '';
-  renderPeers();
-  $('membersPanel').style.display = 'none';
-  $('topBar').style.display = 'none';
-  $('inputSection').style.display = 'none';
-  $('setup').style.display = 'block';
-  setRole('منتظر الدخول...');
-}
-
-// ---------- Messages & media ----------
-function send() {
-  const input = $('msgInput');
-  const text = input.value.trim();
-  if (!text) return;
-  if (!peer) { showToast('⚠️ ادخل الغرفة أولاً', 'gold'); return; }
-  log(text, 'me', myName);
-  const msg = { type: 'msg', user: myName, text };
-  pushHistory(msg);
-  broadcastData(msg);
-  input.value = '';
-  input.focus();
-}
-
-function handleFileUpload(event) {
-  const file = event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
-  if (file.size > MAX_FILE) { showToast('❌ الملف أكبر من 25 ميغا', 'gold'); return; }
-  const reader = new FileReader();
-  reader.onload = e => {
-    const data = { type: 'file', user: myName, filename: file.name, filetype: file.type || 'unknown', data: e.target.result };
-    renderMedia(data, 'me');
-    broadcastData(data);
-  };
-  reader.readAsDataURL(file);
-}
-
-async function toggleVoiceRecord() {
-  const btn = $('recordBtn');
-  if (!isRecordingVoice) {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorder = new MediaRecorder(stream);
-      audioChunks = [];
-      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(audioChunks, { type: 'audio/webm' });
-        const reader = new FileReader();
-        reader.onload = e => {
-          const v = { type: 'voice', user: myName, data: e.target.result };
-          renderMedia(v, 'me');
-          broadcastData(v);
+        const chatBox = document.getElementById('chat');
+        const toastContainer = document.getElementById('toastContainer');
+        const videoArea = document.getElementById('videoArea');
+        const audioContainer = document.getElementById('audioContainer');
+        
+        const cfg = {
+            config: {
+                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+            }
         };
-        reader.readAsDataURL(blob);
-        stream.getTracks().forEach(t => t.stop());
-      };
-      mediaRecorder.start();
-      isRecordingVoice = true;
-      btn.style.background = '#ff4444';
-      btn.textContent = '⏹️';
-      showToast('🔴 جاري التسجيل.. اضغط مرة ثانية للإرسال');
-    } catch (e) {
-      showToast('❌ يلزم السماح بالمايك للتسجيل', 'gold');
-    }
-  } else {
-    mediaRecorder.stop();
-    isRecordingVoice = false;
-    btn.style.background = '';
-    btn.textContent = '🎙️';
-    showToast('✅ تم إرسال التسجيل الصوتي');
-  }
-}
+        
+        function showToast(msg, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            toast.style.borderRightColor = type === 'gold' ? '#FFD700' : '#00ffff';
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
 
-function renderMedia(d, side) {
-  let html = '';
-  if (d.type === 'voice') {
-    html = `<audio src="${esc(d.data)}" controls></audio>`;
-    log('🎤 رسالة صوتية', side, d.user, html);
-  } else if (d.type === 'file') {
-    if (d.filetype.startsWith('image/')) {
-      html = `<img src="${esc(d.data)}" style="border-radius:15px;border:2px solid var(--neon);">`;
-    } else if (d.filetype.startsWith('video/')) {
-      html = `<video src="${esc(d.data)}" controls style="border-radius:15px;border:2px solid var(--neon);"></video>`;
-    } else {
-      html = `<a href="${esc(d.data)}" download="${esc(d.filename)}" style="display:block;margin-top:5px;padding:10px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;font-weight:bold;text-align:center;">📥 تحميل: ${esc(d.filename)}</a>`;
-    }
-    log('', side, d.user, html);
-  }
-}
+        function notifyServerRoomEvent(action, password = '') {
+            fetch('/api/room-event', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: action,
+                    room: myRoom,
+                    password: password,
+                    user: myName
+                })
+            }).catch(() => {});
+        }
+        
+        function initFadi() {
+            myName = document.getElementById('userName').value.trim();
+            myRoom = document.getElementById('roomNum').value.trim();
+            
+            if(!myName || !myRoom) {
+                showToast('❌ اكتب اسمك ورقم الغرفة', 'gold');
+                return;
+            }
+            
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('inputSection').style.display = 'flex';
+            showToast('⚡ جاري الاتصال...', 'info');
+            
+            tryHost();
+        }
+        
+        function tryHost() {
+            myPeerId = myRoom;
+            peer = new Peer(myPeerId, cfg);
+            
+            peer.on('open', () => {
+                isHost = true;
+                document.getElementById('roleBadge').textContent = '👑 زعيم المجموعة';
+                log('👑 أنت الزعيم.. الغرفة جاهزة للمتصلين', 'sys');
+                showToast('👑 أنت الزعيم', 'gold');
+                notifyServerRoomEvent('create');
+                
+                setupPeerEvents();
+            });
+            
+            peer.on('error', err => {
+                if(err.type === 'unavailable-id') {
+                    joinRoom();
+                } else {
+                    showToast('⚠️ خطأ اتصال: ' + err.type, 'gold');
+                }
+            });
+        }
+        
+        function joinRoom() {
+            isHost = false;
+            myPeerId = myRoom + '-' + Math.floor(Math.random() * 9000 + 1000);
+            peer = new Peer(myPeerId, cfg);
+            
+            peer.on('open', () => {
+                document.getElementById('roleBadge').textContent = '👤 عضو في المجموعة';
+                log('✅ دخلت المجموعة بنجاح', 'sys');
+                showToast('✅ تم الاتصال بالغرفة', 'info');
+                notifyServerRoomEvent('join');
+                
+                setupPeerEvents();
+                let hostConn = peer.connect(myRoom);
+                handleNewConnection(hostConn);
+            });
+        }
 
-window.onbeforeunload = () => (inCall() || Object.keys(conns).length) ? 'هل أنت متأكد من خروجك من المنظومة؟' : undefined;
-</script>
+        function setupPeerEvents() {
+            peer.on('connection', conn => handleNewConnection(conn));
+            peer.on('call', call => handleIncomingCall(call));
+        }
+
+        function handleNewConnection(c) {
+            c.on('open', () => {
+                conns[c.peer] = c;
+                c.send({ type: 'join', user: myName, peerId: myPeerId });
+            });
+
+            c.on('data', d => handleIncomingData(d, c));
+            
+            c.on('close', () => {
+                if(peersList[c.peer]) {
+                    log(`🔻 غادر ${peersList[c.peer]} المجموعة`, 'sys');
+                    delete peersList[c.peer];
+                }
+                delete conns[c.peer];
+                removeVideoElement(c.peer);
+            });
+        }
+
+        function handleIncomingData(d, conn) {
+            if(d.type === 'join') {
+                peersList[d.peerId] = d.user;
+                log(`${d.user} انضم للمجموعة`, 'sys');
+
+                if(isHost) {
+                    let allPeers = Object.keys(conns).map(id => ({ id: id, name: peersList[id] }));
+                    conn.send({ type: 'peers_list', list: allPeers });
+                }
+            }
+
+            if(d.type === 'peers_list') {
+                d.list.forEach(item => {
+                    if(item.id !== myPeerId && !conns[item.id]) {
+                        peersList[item.id] = item.name;
+                        let newConn = peer.connect(item.id);
+                        handleNewConnection(newConn);
+                    }
+                });
+            }
+
+            if(d.type === 'msg') {
+                log(d.text, 'other', d.user);
+                if(d.text.includes('@' + myName)) {
+                    showToast(`💬 ${d.user} أشار إليك`, 'gold');
+                }
+            }
+
+            if(d.type === 'file' || d.type === 'voice') {
+                renderMedia(d, 'other');
+            }
+        }
+
+        // --- إدارة مكالمات الفيديو والصوت الجماعية المباشرة (مع توفير النت) ---
+
+        // دالة جديدة للتحكم في استهلاك الإنترنت أثناء المكالمة ومنع التقطيع
+        function optimizeBandwidth(peerConnection) {
+            if (!peerConnection) return;
+            const senders = peerConnection.getSenders();
+            senders.forEach(sender => {
+                if (sender.track && sender.track.kind === 'video') {
+                    const parameters = sender.getParameters();
+                    if (!parameters.encodings) parameters.encodings = [{}];
+                    
+                    // تحديد أقصى معدل نقل بـ 600 كيلوبت (يحافظ على جودة الصورة ويوفر النت جداً)
+                    parameters.encodings[0].maxBitrate = 600000; 
+                    sender.setParameters(parameters).catch(e => console.log('Bitrate tweak error:', e));
+                }
+            });
+        }
+
+        function startGroupCall(isVideo) {
+            isVideoCallActive = isVideo;
+            currentFacingMode = 'user';
+
+            // إضافة قيود الكاميرا والمايك لدقة ثابتة وموفرة للبيانات
+            const mediaConstraints = {
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true
+                },
+                video: isVideo ? {
+                    facingMode: { ideal: currentFacingMode },
+                    width: { ideal: 1280, max: 1280 },
+                    height: { ideal: 720, max: 720 },
+                    frameRate: { ideal: 15, max: 24 } // تقليل الإطارات يمنع التقطيع تماماً
+                } : false
+            };
+
+            navigator.mediaDevices.getUserMedia(mediaConstraints).then(stream => {
+                myStream = stream;
+                document.getElementById('endCallBtn').style.display = 'flex';
+                document.getElementById('switchCamBtn').style.display = isVideo ? 'flex' : 'none';
+                videoArea.style.display = 'grid';
+
+                addVideoElement(myPeerId, myName + ' (أنت)', myStream, true);
+
+                Object.keys(conns).forEach(targetPeerId => {
+                    let call = peer.call(targetPeerId, myStream, { metadata: { user: myName, video: isVideo } });
+                    setupCallStream(call);
+                });
+
+                showToast(isVideo ? '📹 بدأت المكالمة (بوضع توفير البيانات والـ HD)' : '📞 بدأت المكالمة الصوتية', 'info');
+
+            }).catch(err => {
+                isVideoCallActive = false;
+                showToast('❌ يتطلب الإذن للوصول للمايك والكاميرا', 'gold');
+            });
+        }
+
+        async function switchCamera() {
+            if (!myStream || !isVideoCallActive || isSwitchingCamera) return;
+            isSwitchingCamera = true;
+
+            const prevFacingMode = currentFacingMode;
+            const nextFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            const oldVideoTrack = myStream.getVideoTracks()[0];
+
+            try {
+                if (oldVideoTrack) {
+                    oldVideoTrack.stop();
+                    myStream.removeTrack(oldVideoTrack);
+                }
+                await new Promise(resolve => setTimeout(resolve, 250));
+
+                const newStream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: {
+                        facingMode: { exact: nextFacingMode },
+                        width: { ideal: 1280, max: 1280 },
+                        height: { ideal: 720, max: 720 },
+                        frameRate: { ideal: 15, max: 24 }
+                    }
+                });
+
+                const newVideoTrack = newStream.getVideoTracks()[0];
+                myStream.addTrack(newVideoTrack);
+
+                await Promise.all(Object.values(activeCalls).map(async call => {
+                    if (call.peerConnection) {
+                        const sender = call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                        if (sender) await sender.replaceTrack(newVideoTrack).catch(() => {});
+                        optimizeBandwidth(call.peerConnection);
+                    }
+                }));
+
+                const localCard = document.getElementById('vid-card-' + myPeerId);
+                if (localCard) {
+                    const localVideo = localCard.querySelector('video');
+                    if (localVideo) {
+                        localVideo.srcObject = null;
+                        localVideo.srcObject = myStream;
+                        localVideo.play().catch(() => {});
+                    }
+                }
+
+                currentFacingMode = nextFacingMode;
+                showToast(currentFacingMode === 'environment' ? '📷 الكاميرا الخلفية' : '🤳 الكاميرا الأمامية', 'info');
+            } catch (err) {
+                showToast('❌ تعذر تبديل الكاميرا: ' + (err.name || ''), 'gold');
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 250));
+                    const fallbackStream = await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: { facingMode: prevFacingMode }
+                    });
+                    const fallbackTrack = fallbackStream.getVideoTracks()[0];
+                    myStream.addTrack(fallbackTrack);
+                    Object.values(activeCalls).forEach(call => {
+                        if (call.peerConnection) {
+                            const sender = call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                            if (sender) sender.replaceTrack(fallbackTrack).catch(() => {});
+                        }
+                    });
+                    const localCard = document.getElementById('vid-card-' + myPeerId);
+                    if (localCard) {
+                        const localVideo = localCard.querySelector('video');
+                        if (localVideo) {
+                            localVideo.srcObject = null;
+                            localVideo.srcObject = myStream;
+                            localVideo.play().catch(() => {});
+                        }
+                    }
+                } catch (_) {}
+            } finally {
+                isSwitchingCamera = false;
+            }
+        }
+
+        function handleIncomingCall(call) {
+            if(confirm(`📞 مكالمة واردة من ${call.metadata?.user || 'عضو'}.. هل تريد الرد؟`)) {
+                const isVideo = Boolean(call.metadata?.video);
+                isVideoCallActive = isVideo;
+                currentFacingMode = 'user';
+                
+                // تطبيق نفس القيود الموفرة للبيانات على المستلم أيضاً
+                const mediaConstraints = {
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true
+                    },
+                    video: isVideo ? {
+                        facingMode: { ideal: currentFacingMode },
+                        width: { ideal: 1280, max: 1280 },
+                        height: { ideal: 720, max: 720 },
+                        frameRate: { ideal: 15, max: 24 }
+                    } : false
+                };
+
+                navigator.mediaDevices.getUserMedia(mediaConstraints).then(stream => {
+                    myStream = stream;
+                    document.getElementById('endCallBtn').style.display = 'flex';
+                    document.getElementById('switchCamBtn').style.display = isVideo ? 'flex' : 'none';
+                    videoArea.style.display = 'grid';
+
+                    addVideoElement(myPeerId, myName + ' (أنت)', myStream, true);
+                    call.answer(stream);
+                    setupCallStream(call);
+
+                }).catch(() => {
+                    isVideoCallActive = false;
+                    showToast('❌ تعذر فتح الكاميرا أو المايك', 'gold');
+                });
+            } else {
+                call.close();
+            }
+        }
+
+        function setupCallStream(call) {
+            activeCalls[call.peer] = call;
+
+            // تطبيق ضغط البيانات فوراً على الاتصال لمنع سحب الإنترنت بقوة
+            if (call.peerConnection) {
+                optimizeBandwidth(call.peerConnection);
+            }
+
+            call.on('stream', remoteStream => {
+                let remoteUserName = call.metadata?.user || peersList[call.peer] || 'عضو';
+                addVideoElement(call.peer, remoteUserName, remoteStream, false);
+            });
+
+            call.on('close', () => {
+                removeVideoElement(call.peer);
+            });
+        }
+
+        function addVideoElement(peerId, labelName, stream, isMuted) {
+            if(document.getElementById('vid-card-' + peerId)) return;
+
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.id = 'vid-card-' + peerId;
+
+            const video = document.createElement('video');
+            video.srcObject = stream;
+            video.autoplay = true;
+            video.playsInline = true;
+            if(isMuted) video.muted = true;
+
+            const label = document.createElement('div');
+            label.className = 'user-label';
+            label.textContent = labelName;
+
+            card.appendChild(video);
+            card.appendChild(label);
+            videoArea.appendChild(card);
+        }
+
+        function removeVideoElement(peerId) {
+            const card = document.getElementById('vid-card-' + peerId);
+            if(card) card.remove();
+
+            if(videoArea.children.length === 0) {
+                videoArea.style.display = 'none';
+            }
+        }
+
+        function endCall() {
+            Object.values(activeCalls).forEach(call => call.close());
+            activeCalls = {};
+
+            if(myStream) {
+                myStream.getTracks().forEach(track => track.stop());
+                myStream = null;
+            }
+
+            isVideoCallActive = false;
+            isSwitchingCamera = false;
+            currentFacingMode = 'user';
+            videoArea.innerHTML = '';
+            videoArea.style.display = 'none';
+            document.getElementById('switchCamBtn').style.display = 'none';
+            document.getElementById('endCallBtn').style.display = 'none';
+            showToast('🔴 انتهت المكالمة الجماعية', 'info');
+        }
+
+        function toggleMic() {
+            if(myStream) {
+                let audioTrack = myStream.getAudioTracks()[0];
+                if(audioTrack) {
+                    audioTrack.enabled = !audioTrack.enabled;
+                    isMicMuted = !audioTrack.enabled;
+
+                    const btn = document.getElementById('micBtn');
+                    btn.style.background = isMicMuted ? '#ff4444' : '';
+                    btn.style.color = isMicMuted ? 'white' : '';
+
+                    showToast(isMicMuted ? '🔇 تم كتم الميكروفون' : '🎤 الميكروفون يعمل', 'info');
+                }
+            } else {
+                showToast('⚠️ لا توجد مكالمة جارية للكتم', 'gold');
+            }
+        }
+
+        // --- التسجيلات المباشرة والمرفقات ---
+
+        async function toggleVoiceRecord() {
+            const recBtn = document.getElementById('recordBtn');
+            
+            if (!isRecordingVoice) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.ondataavailable = e => {
+                        if (e.data.size > 0) audioChunks.push(e.data);
+                    };
+                    
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const voiceData = { type: 'voice', user: myName, data: e.target.result };
+                            renderMedia(voiceData, 'me');
+                            broadcastData(voiceData);
+                        };
+                        reader.readAsDataURL(audioBlob);
+                        stream.getTracks().forEach(track => track.stop()); 
+                    };
+                    
+                    mediaRecorder.start();
+                    isRecordingVoice = true;
+                    recBtn.style.background = '#ff4444';
+                    recBtn.style.color = 'white';
+                    recBtn.innerHTML = '⏹️';
+                    showToast('🔴 جاري التسجيل.. اضغط ثانية للإرسال', 'info');
+                    
+                } catch (err) {
+                    showToast('❌ يلزم السماح بالمايك للتسجيل', 'gold');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecordingVoice = false;
+                recBtn.style.background = '';
+                recBtn.style.color = '';
+                recBtn.innerHTML = '🎙️';
+                showToast('✅ تم إرسال التسجيل الصوتي', 'info');
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const fileData = { 
+                    type: 'file', 
+                    user: myName, 
+                    filename: file.name, 
+                    filetype: file.type || 'unknown', 
+                    data: e.target.result 
+                };
+                
+                renderMedia(fileData, 'me');
+                broadcastData(fileData);
+            };
+            
+            if(file.size > 10000000) { 
+                showToast('⚠️ حجم الملف كبير، قد يستغرق لحظات للوصول', 'gold');
+            }
+            
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function broadcastData(dataObj) {
+            Object.values(conns).forEach(c => c.send(dataObj));
+        }
+
+        function renderMedia(d, typeStr) {
+            let htmlContent = '';
+            
+            if (d.type === 'voice') {
+                htmlContent = `<audio src="${d.data}" controls style="width: 100%; height: 40px; margin-top: 5px; border-radius: 20px; outline: none;"></audio>`;
+                log('🎤 رسالة صوتية', typeStr, d.user, htmlContent);
+            } 
+            else if (d.type === 'file') {
+                if(d.filetype.startsWith('image/')) {
+                    htmlContent = `<img src="${d.data}" style="max-width:100%; border-radius:15px; margin-top:5px; border: 2px solid var(--neon);">`;
+                } else if (d.filetype.startsWith('video/')) {
+                    htmlContent = `<video src="${d.data}" controls style="max-width:100%; border-radius:15px; margin-top:5px; border: 2px solid var(--neon);"></video>`;
+                } else {
+                    htmlContent = `<div style="background: var(--input-bg); padding: 10px; border-radius: 10px; margin-top: 5px; text-align: center; border: 1px solid var(--gold);">
+                        <a href="${d.data}" download="${d.filename}" style="color:var(--gold); text-decoration:none; font-weight: bold;">
+                            📥 تحميل الملف:<br><span style="font-size:12px; color:#fff;">${d.filename}</span>
+                        </a>
+                    </div>`;
+                }
+                log('', typeStr, d.user, htmlContent);
+            }
+        }
+
+        function log(msg, type, user = null, attachmentHtml = null) {
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            
+            let finalContent = '';
+            
+            if(type === 'sys') {
+                finalContent = `⚡ ${msg}`;
+            } else {
+                let formattedMsg = msg ? msg.replace(/@(\w+)/g, '<span style="background: #FFD70033; padding: 2px 5px; border-radius: 10px; color: #FFD700;">@$1</span>') : '';
+                finalContent = user ? `<b>${user}</b><br>${formattedMsg}` : formattedMsg;
+            }
+            
+            if(attachmentHtml) {
+                finalContent += attachmentHtml;
+            }
+            
+            div.innerHTML = finalContent;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function send() {
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            
+            if(!text) return;
+            
+            log(text, 'me', myName);
+            broadcastData({ type: 'msg', user: myName, text: text });
+            
+            input.value = '';
+            input.focus();
+        }
+        
+        window.onbeforeunload = function() {
+            return "هل أنت متأكد من خروجك من المنظومة؟";
+        };
+    </script>
 </body>
 </html>
