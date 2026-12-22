@@ -133,6 +133,18 @@ function toast(msg, gold) {
   $('toasts').appendChild(t);
   setTimeout(() => t.remove(), 3200);
 }
+function notifyServerRoomEvent(action, password = '') {
+  fetch('/api/room-event', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: action,
+      room: myRoom,
+      password: password,
+      user: myName
+    })
+  }).catch(() => {});
+}
 function sys(text) { addEl(`<div class="msg sys">⚡ ${esc(text)}</div>`); }
 function addEl(html) {
   const d = document.createElement('div');
@@ -174,6 +186,7 @@ function tryHost() {
     $('roomLabel').textContent = 'غرفة ' + myRoom;
     sys('👑 أنت الزعيم.. الغرفة جاهزة للمتصلين');
     toast('👑 أنت الزعيم', true);
+    notifyServerRoomEvent('create');
     setupPeer();
     renderMembers();
   });
@@ -190,6 +203,7 @@ function joinRoom() {
     $('role').textContent = '👤 عضو في المجموعة';
     $('roomLabel').textContent = 'غرفة ' + myRoom;
     sys('✅ دخلت المجموعة بنجاح');
+    notifyServerRoomEvent('join');
     setupPeer();
     connectTo(myRoom);
     renderMembers();
