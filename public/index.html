@@ -62,6 +62,12 @@ audio{width:100%;margin-top:5px}
 .modal-box p{font-size:18px;font-weight:bold;margin-bottom:10px}
 .modal-box .row{display:flex;gap:10px}
 .modal-box .row button{flex:1}
+.vid-btns{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:3}
+.vid-btn{background:rgba(0,0,0,.7);color:#fff;border:1px solid var(--gold);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px}
+.vid-btn.off{background:var(--red);border-color:#fff}
+.vid-off{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#111;color:var(--gold);font-weight:bold;font-size:16px;z-index:2}
+.video-card.hidden-vid video{visibility:hidden}
+.video-card.hidden-vid .vid-off{display:flex}
 @media (max-width:500px){.header h1{font-size:24px}.box{padding:20px}.msg{max-width:95%}}
 </style>
 </head>
@@ -90,6 +96,7 @@ audio{width:100%;margin-top:5px}
   <button class="tool-btn" title="مرفقات وملفات" onclick="$('fileInput').click()">📎</button>
   <button class="tool-btn" id="recordBtn" title="رسالة صوتية" onclick="toggleVoice()">🎙️</button>
   <button class="tool-btn" id="micBtn" title="كتم/تشغيل المايك" onclick="toggleMic()">🎤</button>
+  <button class="tool-btn" id="allMuteBtn" title="كتم كل الأصوات البعيدة (يمنع الصدى)" onclick="toggleAllRemote()">🔈</button>
   <button class="tool-btn" title="مكالمة صوتية جماعية" onclick="startGroupCall(false)">📞</button>
   <button class="tool-btn" title="مكالمة فيديو جماعية" onclick="startGroupCall(true)">🎥</button>
   <button class="tool-btn" id="camBtn" title="تشغيل/إيقاف الكاميرا" onclick="toggleCam()" style="display:none">📷</button>
@@ -123,6 +130,8 @@ let callQueue = [], pendingCall = null;
 let myStream = null, screenStream = null, isVideoCallActive = false, facing = 'user', switching = false;
 let recorder = null, chunks = [], recording = false;
 let history_ = [], seen = new Set(), typingTimer = null, lastTyping = 0, unread = 0, audioCtx = null;
+let allRemoteMuted = false;
+const remoteState = {};
 
 /* ---------- أدوات عامة ---------- */
 function toast(msg, gold) {
@@ -478,18 +487,67 @@ function addVideo(id, label, stream, isLocal) {
     card = document.createElement('div');
     card.className = 'video-card';
     card.id = 'vid-' + id;
-    card.innerHTML = `<video autoplay playsinline ${isLocal ? 'muted' : ''}></video><div class="user-label">${esc(label)}</div>`;
+    card.innerHTML = `<video autoplay playsinline ${isLocal ? 'muted' : ''}></video>
+      <div class="user-label">${esc(label)}</div>
+      ${isLocal ? '' : `
+        <div class="vid-btns">
+          <button class="vid-btn" id="mute-${id}" title="كتم صوته عندي" onclick="toggleRemoteAudio('${id}')">🔊</button>
+          <button class="vid-btn" id="hide-${id}" title="إيقاف فيديوه عندي" onclick="toggleRemoteVideo('${id}')">🎥</button>
+        </div>
+        <div class="vid-off">🚫 الفيديو متوقف عندك</div>`}`;
     $('videoArea').appendChild(card);
   }
   const v = card.querySelector('video');
   v.srcObject = stream;
   v.play().catch(() => {});
+  if (!isLocal) applyRemoteState(id);
 }
 function removeVideo(id) {
   const card = document.getElementById('vid-' + id);
   if (card) card.remove();
   if (!$('videoArea').children.length) $('videoArea').style.display = 'none';
 }
+
+/* ---------- التحكم بالأصوات والفيديوهات البعيدة (محلي فقط) ---------- */
+function getRS(id) {
+  if (!remoteState[id]) remoteState[id] = { muted: false, hidden: false };
+  return remoteState[id];
+}
+function applyRemoteState(id) {
+  const card = document.getElementById('vid-' + id);
+  if (!card) return;
+  const s = getRS(id);
+  const v = card.querySelector('video');
+  const muted = s.muted || allRemoteMuted;
+  if (v) v.muted = muted;
+  card.classList.toggle('hidden-vid', s.hidden);
+  const mb = $('mute-' + id), hb = $('hide-' + id);
+  if (mb) { mb.textContent = muted ? '🔇' : '🔊'; mb.classList.toggle('off', muted); }
+  if (hb) { hb.textContent = s.hidden ? '🚫' : '🎥'; hb.classList.toggle('off', s.hidden); }
+}
+function toggleRemoteAudio(id) {
+  const s = getRS(id);
+  s.muted = !s.muted;
+  applyRemoteState(id);
+  toast(s.muted ? '🔇 تم كتم صوته عندك' : '🔊 رجع صوته');
+}
+function toggleRemoteVideo(id) {
+  const s = getRS(id);
+  s.hidden = !s.hidden;
+  applyRemoteState(id);
+  toast(s.hidden ? '🚫 تم إيقاف فيديوه عندك' : '🎥 رجع فيديوه');
+}
+function toggleAllRemote() {
+  allRemoteMuted = !allRemoteMuted;
+  $('allMuteBtn').classList.toggle('off', allRemoteMuted);
+  document.querySelectorAll('#videoArea .video-card').forEach(c => {
+    const id = c.id.slice(4);
+    if (id !== 'local') applyRemoteState(id);
+  });
+  toast(allRemoteMuted ? '🔇 تم كتم كل الأصوات البعيدة' : '🔊 رجعت كل الأصوات');
+}
+
+/* ---------- أدوات المكالمة ---------- */
 function endCall() {
   const calls = Object.values(activeCalls);
   activeCalls = {};
