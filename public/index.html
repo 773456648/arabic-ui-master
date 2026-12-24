@@ -261,7 +261,7 @@ function onData(d, c) {
         c.send({ type: 'peers_list', list: [{ id: myPeerId, name: myName }, ...Object.keys(conns).filter(id => id !== d.peerId).map(id => ({ id, name: peersList[id] }))] });
         c.send({ type: 'history', list: history_.slice(-100) });
       }
-      if (myStream && myPeerId < d.peerId) callPeer(d.peerId);
+      if (myStream && myPeerId < d.peerId && !getRS(d.peerId).paused) callPeer(d.peerId);
       break;
     case 'peers_list':
       d.list.forEach(p => { if (p.id !== myPeerId) { peersList[p.id] = p.name; connectTo(p.id); } });
@@ -275,6 +275,12 @@ function onData(d, c) {
       break;
     case 'typing':
       showTyping(d.user);
+      break;
+    case 'call_pause':
+      disconnectPeerCall(d.from || c.peer, false);
+      break;
+    case 'call_resume':
+      if (myStream && !activeCalls[c.peer] && !getRS(c.peer).paused) callPeer(c.peer);
       break;
   }
 }
@@ -400,7 +406,7 @@ async function startGroupCall(isVideo) {
     return;
   }
   startCallUI();
-  Object.keys(conns).forEach(id => callPeer(id));
+  Object.keys(conns).forEach(id => { if (!getRS(id).paused) callPeer(id); });
   sys(isVideo ? '📹 بدأت مكالمة الفيديو الجماعية' : '📞 بدأت المكالمة الصوتية');
 }
 function startCallUI() {
@@ -410,11 +416,12 @@ function startCallUI() {
   addVideo('local', myName + ' (أنت)', myStream, true);
 }
 function callPeer(id) {
-  if (!myStream || activeCalls[id] || id === myPeerId) return;
+  if (!myStream || activeCalls[id] || id === myPeerId || getRS(id).paused) return;
   const call = peer.call(id, myStream, { metadata: { user: myName, video: isVideoCallActive } });
   if (call) setupCall(call);
 }
 function handleIncomingCall(call) {
+  if (getRS(call.peer).paused) { try { call.close(); } catch (_) {} return; }
   if (myStream) { answerCall(call); return; }
   callQueue.push(call);
   if (!pendingCall) showNextCall();
@@ -491,8 +498,8 @@ function addVideo(id, label, stream, isLocal) {
       <div class="user-label">${esc(label)}</div>
       ${isLocal ? '' : `
         <div class="vid-btns">
-          <button class="vid-btn" id="mute-${id}" title="كتم صوته عندي" onclick="toggleRemoteAudio('${id}')">🔊</button>
-          <button class="vid-btn" id="hide-${id}" title="إيقاف فيديوه عندي" onclick="toggleRemoteVideo('${id}')">🎥</button>
+          <button class="vid-btn" id="mute-${id}" title="كتم صوته وفصل مكالمته" onclick="toggleRemoteAudio('${id}')">🔊</button>
+          <button class="vid-btn" id="hide-${id}" title="إيقاف فيديوه وفصل مكالمته" onclick="toggleRemoteVideo('${id}')">🎥</button>
         </div>
         <div class="vid-off">🚫 الفيديو متوقف عندك</div>`}`;
     $('videoArea').appendChild(card);
@@ -508,10 +515,33 @@ function removeVideo(id) {
   if (!$('videoArea').children.length) $('videoArea').style.display = 'none';
 }
 
-/* ---------- التحكم بالأصوات والفيديوهات البعيدة (محلي فقط) ---------- */
+/* ---------- التحكم بالأصوات والفيديوهات البعيدة (فصل فعلي لتوفير البيانات) ---------- */
 function getRS(id) {
-  if (!remoteState[id]) remoteState[id] = { muted: false, hidden: false };
+  if (!remoteState[id]) remoteState[id] = { muted: false, hidden: false, paused: false };
   return remoteState[id];
+}
+function disconnectPeerCall(peerId, notifyPeer = true) {
+  const call = activeCalls[peerId];
+  if (call) {
+    delete activeCalls[peerId];
+    try { call.close(); } catch (_) {}
+  }
+  removeVideo(peerId);
+  if (notifyPeer) {
+    const c = conns[peerId];
+    if (c && c.open) c.send({ type: 'call_pause', from: myPeerId });
+  }
+}
+function resumePeerCall(peerId) {
+  const s = getRS(peerId);
+  s.paused = false;
+  s.muted = false;
+  s.hidden = false;
+  if (myStream && !activeCalls[peerId]) {
+    callPeer(peerId);
+  }
+  const c = conns[peerId];
+  if (c && c.open) c.send({ type: 'call_resume', from: myPeerId });
 }
 function applyRemoteState(id) {
   const card = document.getElementById('vid-' + id);
@@ -527,15 +557,28 @@ function applyRemoteState(id) {
 }
 function toggleRemoteAudio(id) {
   const s = getRS(id);
-  s.muted = !s.muted;
-  applyRemoteState(id);
-  toast(s.muted ? '🔇 تم كتم صوته عندك' : '🔊 رجع صوته');
+  if (!s.muted && !s.paused) {
+    s.muted = true;
+    s.paused = true;
+    disconnectPeerCall(id, true);
+    toast('🔇 تم كتمه وفصل مكالمته لتوفير البيانات');
+  } else {
+    resumePeerCall(id);
+    toast('🔊 تمت إعادة الاتصال به');
+  }
 }
 function toggleRemoteVideo(id) {
   const s = getRS(id);
-  s.hidden = !s.hidden;
-  applyRemoteState(id);
-  toast(s.hidden ? '🚫 تم إيقاف فيديوه عندك' : '🎥 رجع فيديوه');
+  if (!s.hidden && !s.paused) {
+    s.hidden = true;
+    s.muted = true;
+    s.paused = true;
+    disconnectPeerCall(id, true);
+    toast('🛑 تم إيقاف صورته وفصل مكالمته لتوفير البيانات');
+  } else {
+    resumePeerCall(id);
+    toast('🎥 تمت إعادة الاتصال به');
+  }
 }
 function toggleAllRemote() {
   allRemoteMuted = !allRemoteMuted;
@@ -555,6 +598,7 @@ function endCall() {
   [myStream, screenStream].forEach(s => s && s.getTracks().forEach(t => t.stop()));
   myStream = null; screenStream = null;
   isVideoCallActive = false; switching = false; facing = 'user';
+  Object.keys(remoteState).forEach(k => delete remoteState[k]);
   $('videoArea').innerHTML = '';
   $('videoArea').style.display = 'none';
   ['switchCamBtn', 'camBtn', 'screenBtn', 'endCallBtn'].forEach(id => $(id).style.display = 'none');
