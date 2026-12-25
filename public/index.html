@@ -28,22 +28,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;background:ra
 #videoArea{display:none;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .video-card{position:relative;background:#000;border-radius:20px;border:2px solid var(--gold);overflow:hidden;aspect-ratio:4/3;box-shadow:0 0 20px rgba(255,215,0,.3)}
 .video-card video{width:100%;height:100%;object-fit:cover}
-.user-label{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.7);color:var(--gold);padding:4px 12px;border-radius:12px;font-size:12px;font-weight:bold;border:1px solid var(--gold);z-index:3}
-.vid-off{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#111;color:var(--gold);font-weight:bold;font-size:16px;z-index:2}
-.t-audio{display:none}
-.video-card.hidden-vid video{visibility:hidden}
-.video-card.hidden-vid .vid-off{display:flex}
-.video-card.audio-only video{visibility:hidden}
-.video-card.audio-only .vid-off{display:flex}
-.video-card.audio-only .t-off{display:none}
-.video-card.audio-only .t-audio{display:inline}
-.vid-btns{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:3}
-.vid-btn{background:rgba(0,0,0,.7);color:#fff;border:1px solid var(--gold);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px}
-.vid-btn.off{background:var(--red);border-color:#fff}
+.user-label{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.7);color:var(--gold);padding:4px 12px;border-radius:12px;font-size:12px;font-weight:bold;border:1px solid var(--gold)}
 #members{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:0}
 .chip{background:var(--input);border:1px solid var(--neon);border-radius:20px;padding:4px 12px;font-size:13px}
 #chat{flex:1;display:flex;flex-direction:column;gap:10px;background:rgba(26,30,36,.8);backdrop-filter:blur(10px);border-radius:25px;padding:20px;overflow-y:auto;border:2px solid var(--neon);box-shadow:0 0 30px rgba(0,255,255,.2);min-height:260px;max-height:430px}
-.msg{padding:10px 16px;border-radius:20px;max-width:85%;font-size:16px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;animation:pop .3s ease}
+.msg{padding:10px 16px;border-radius:20px;max-width:85%;font-size:16px;line-height:1.5;word-wrap:break-word;animation:pop .3s ease}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 .msg.me{background:linear-gradient(135deg,#1D2A35,#0F1A24);align-self:flex-start;border-right:5px solid var(--neon)}
 .msg.other{background:linear-gradient(135deg,#2A2F36,#1A1F26);align-self:flex-end;border-left:5px solid var(--gold)}
@@ -51,7 +40,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;background:ra
 .msg b{color:var(--gold);font-size:14px;display:block;margin-bottom:4px}
 .msg b small{color:#888;font-weight:normal;margin-right:6px}
 .mention{background:rgba(255,215,0,.2);padding:2px 6px;border-radius:10px;color:var(--gold)}
-.media{max-width:100%;border-radius:15px;margin-top:5px;border:2px solid var(--neon);display:block}
+.media{max-width:100%;border-radius:15px;margin-top:5px;border:2px solid var(--neon)}
 .dl{display:block;background:var(--input);padding:10px;border-radius:10px;margin-top:5px;text-align:center;border:1px solid var(--gold);color:var(--gold);text-decoration:none;font-weight:bold}
 audio{width:100%;margin-top:5px}
 #typing{min-height:18px;font-size:13px;color:#aaa;padding:0 15px}
@@ -73,6 +62,12 @@ audio{width:100%;margin-top:5px}
 .modal-box p{font-size:18px;font-weight:bold;margin-bottom:10px}
 .modal-box .row{display:flex;gap:10px}
 .modal-box .row button{flex:1}
+.vid-btns{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:3}
+.vid-btn{background:rgba(0,0,0,.7);color:#fff;border:1px solid var(--gold);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px}
+.vid-btn.off{background:var(--red);border-color:#fff}
+.vid-off{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#111;color:var(--gold);font-weight:bold;font-size:16px;z-index:2}
+.video-card.hidden-vid video{visibility:hidden}
+.video-card.hidden-vid .vid-off{display:flex}
 @media (max-width:500px){.header h1{font-size:24px}.box{padding:20px}.msg{max-width:95%}}
 </style>
 </head>
@@ -86,9 +81,8 @@ audio{width:100%;margin-top:5px}
 </div>
 
 <div class="box setup" id="setup">
-  <input type="text" id="userName" placeholder="الاسم الثلاثي" autocomplete="off" maxlength="30">
-  <input type="text" id="roomNum" placeholder="رقم الغرفة" autocomplete="off" maxlength="40">
-  <input type="password" id="roomPass" placeholder="كلمة سر الغرفة (اختياري)" autocomplete="off" maxlength="60" onkeydown="if(event.key==='Enter')initFadi()">
+  <input type="text" id="userName" placeholder="الاسم الثلاثي" autocomplete="off">
+  <input type="text" id="roomNum" placeholder="رقم الغرفة" autocomplete="off" onkeydown="if(event.key==='Enter')initFadi()">
   <button class="btn-enter" onclick="initFadi()">🚀 ادخل المنظومة</button>
 </div>
 
@@ -109,7 +103,7 @@ audio{width:100%;margin-top:5px}
   <button class="tool-btn" id="screenBtn" title="مشاركة الشاشة" onclick="toggleScreen()" style="display:none">🖥️</button>
   <button class="tool-btn" id="switchCamBtn" title="تبديل الكاميرا" onclick="switchCamera()" style="display:none">🔄</button>
   <button class="tool-btn danger" id="endCallBtn" title="إنهاء المكالمة" onclick="endCall()" style="display:none">🛑</button>
-  <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" maxlength="2000" onkeydown="if(event.key==='Enter')send()">
+  <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
   <button class="btn-send" onclick="send()">إرسال</button>
 </div>
 
@@ -125,38 +119,23 @@ audio{width:100%;margin-top:5px}
 
 <script>
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
-
-const RTC_CONFIG = {
-  config: { iceServers: [
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' }
-  ] }
-};
-
-const MAX_FILE = 10e6;
-const MAX_NAME = 30;
-const MAX_TEXT = 2000;
-const HIST_COUNT = 200;
-const HIST_BYTES = 40e6;
-const SEND_HIST_BYTES = 8e6;
-const SAFE_IMG = /^image\/(png|jpeg|gif|webp)$/;
-const SAFE_VIDEO = /^video\/(mp4|webm|ogg)$/;
-const SAFE_AUDIO = /^audio\/(webm|mp4|ogg|mpeg|wav)$/;
+const cfg = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
 const baseTitle = document.title;
+// بيانات الملفات والصوت لازم تكون base64 فقط، بدون أي علامات قد تكسر الخاصية
+const SAFE_DATA_RE = /^data:[a-z0-9.+-]+\/[a-z0-9.+-]+(;[a-z0-9=.+-]+)*;base64,[a-z0-9+/=]+$/i;
 
-let peer = null, myName = '', roomName = '', roomId = '', myPeerId = '';
-let myUid = uid(), isHost = false, starting = false, joinTries = 0;
+let peer = null, myName = '', myRoom = '', myPeerId = '', isHost = false;
 let conns = {}, connecting = {}, activeCalls = {}, peersList = {};
 let callQueue = [], pendingCall = null;
 let myStream = null, screenStream = null, isVideoCallActive = false, facing = 'user', switching = false;
 let recorder = null, chunks = [], recording = false;
-let history_ = [], histBytes = 0, seen = new Set();
-let typingTimer = null, lastTyping = 0, unread = 0, audioCtx = null;
-let allRemoteMuted = false, hostRetryTimer = null, hostRetries = 0;
+let history_ = [], seen = new Set(), typingTimer = null, lastTyping = 0, unread = 0, audioCtx = null;
+let allRemoteMuted = false;
 const remoteState = {};
-const wantOff = {};   // peerId -> {audio, video}: ما أطلبه من الطرف الآخر أن يوقف إرساله لي
-const pausedBy = {};  // peerId -> {audio, video}: ما طلبه الطرف الآخر مني
+const wantOff = {};  // peerId -> {audio, video}: ما أطلبه أنا من الطرف الآخر يوقف إرساله لي
+const pausedBy = {}; // peerId -> {audio, video}: ما طلبه الطرف الآخر مني يوقف إرسالي له
 
 /* ---------- أدوات عامة ---------- */
 function toast(msg, gold) {
@@ -167,20 +146,30 @@ function toast(msg, gold) {
   $('toasts').appendChild(t);
   setTimeout(() => t.remove(), 3200);
 }
-function sys(text) {
-  const d = document.createElement('div');
-  d.className = 'msg sys';
-  d.textContent = '⚡ ' + text;
-  $('chat').appendChild(d);
-  scrollChat();
+function notifyServerRoomEvent(action, password = '') {
+  fetch('/api/room-event', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: action,
+      room: myRoom,
+      password: password,
+      user: myName
+    })
+  }).catch(() => {});
 }
-function scrollChat() { const c = $('chat'); c.scrollTop = c.scrollHeight; }
-function safeSend(c, obj) { try { if (c && c.open) c.send(obj); } catch (e) {} }
-function sendAll(obj) { Object.values(conns).forEach(c => safeSend(c, obj)); }
+function sys(text) { addEl(`<div class="msg sys">⚡ ${esc(text)}</div>`); }
+function addEl(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  chatBox().appendChild(d.firstElementChild);
+  chatBox().scrollTop = chatBox().scrollHeight;
+}
+function chatBox() { return $('chat'); }
+function sendAll(obj) { Object.values(conns).forEach(c => { if (c.open) c.send(obj); }); }
 function beep() {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.frequency.value = 880; g.gain.value = 0.05;
     o.connect(g).connect(audioCtx.destination);
@@ -191,228 +180,133 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { unread = 0; document.title = baseTitle; }
 });
 
-/* معرّف الغرفة = هاش(رقم الغرفة + كلمة السر)، فلا يمكن تخمينه من رقم الغرفة وحده */
-async function roomKey(room, pass) {
-  if (!window.crypto || !crypto.subtle) throw new Error('nocrypto');
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fadi-v2|' + room + '|' + pass));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
 /* ---------- الدخول والاتصال ---------- */
-async function initFadi() {
-  if (peer) return;
-  const name = $('userName').value.trim().slice(0, MAX_NAME);
-  const room = $('roomNum').value.trim();
-  const pass = $('roomPass').value;
-  if (!name || !room) { toast('❌ اكتب اسمك ورقم الغرفة', true); return; }
-  if (room.length > 40 || pass.length > 60) { toast('❌ رقم الغرفة أو كلمة السر طويلة', true); return; }
-  try { roomId = await roomKey(room, pass); }
-  catch (e) { toast('❌ يلزم فتح الموقع عبر HTTPS لتشغيل المنظومة', true); return; }
-  myName = name;
-  roomName = room;
+function initFadi() {
+  myName = $('userName').value.trim();
+  myRoom = $('roomNum').value.trim();
+  if (!myName || !myRoom) { toast('❌ اكتب اسمك ورقم الغرفة', true); return; }
   $('setup').style.display = 'none';
   $('inputSection').style.display = 'flex';
   toast('⚡ جاري الاتصال...');
   tryHost();
 }
-
 function tryHost() {
-  clearTimeout(hostRetryTimer); hostRetryTimer = null;
-  myPeerId = roomId;
-  const p = new Peer(roomId, RTC_CONFIG);
-  peer = p;
-  p.on('open', () => {
+  myPeerId = myRoom;
+  peer = new Peer(myPeerId, cfg);
+  peer.on('open', () => {
     isHost = true;
-    joinTries = 0;
     $('role').textContent = '👑 زعيم المجموعة';
-    $('roomLabel').textContent = 'غرفة ' + roomName;
+    $('roomLabel').textContent = 'غرفة ' + myRoom;
     sys('👑 أنت الزعيم.. الغرفة جاهزة للمتصلين');
     toast('👑 أنت الزعيم', true);
-    setupPeer(p);
+    notifyServerRoomEvent('create');
+    setupPeer();
     renderMembers();
   });
-  p.on('error', err => {
-    if (err.type === 'unavailable-id') { p.destroy(); peer = null; joinRoom(); }
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id') { peer.destroy(); joinRoom(); }
     else toast('⚠️ خطأ اتصال: ' + err.type, true);
   });
 }
-
 function joinRoom() {
-  if (++joinTries > 6) { toast('⚠️ تعذر الدخول للغرفة، حاول مرة ثانية', true); return; }
   isHost = false;
-  myPeerId = roomId + '-' + Math.floor(1000 + Math.random() * 9000);
-  const p = new Peer(myPeerId, RTC_CONFIG);
-  peer = p;
-  p.on('open', () => {
+  myPeerId = myRoom + '-' + Math.floor(1000 + Math.random() * 9000);
+  peer = new Peer(myPeerId, cfg);
+  peer.on('open', () => {
     $('role').textContent = '👤 عضو في المجموعة';
-    $('roomLabel').textContent = 'غرفة ' + roomName;
+    $('roomLabel').textContent = 'غرفة ' + myRoom;
     sys('✅ دخلت المجموعة بنجاح');
-    setupPeer(p);
-    connectTo(roomId);
+    notifyServerRoomEvent('join');
+    setupPeer();
+    connectTo(myRoom);
     renderMembers();
   });
-  p.on('error', err => {
-    if (err.type === 'peer-unavailable') onConnectFailed();
-    else if (err.type === 'unavailable-id') { p.destroy(); peer = null; joinRoom(); }
-    else toast('⚠️ خطأ اتصال: ' + err.type, true);
+  peer.on('error', err => {
+    if (err.type === 'peer-unavailable') {
+      delete connecting[myRoom]; // حتى نقدر نعيد المحاولة لاحقاً
+      if (!Object.keys(conns).length) toast('⚠️ الزعيم غير متصل بهذه الغرفة', true);
+    } else toast('⚠️ خطأ اتصال: ' + err.type, true);
   });
 }
-
-function setupPeer(p) {
-  p.on('connection', c => handleConn(c));
-  p.on('call', handleIncomingCall);
-  p.on('disconnected', () => { if (!p.destroyed) { try { p.reconnect(); } catch (e) {} } });
+function setupPeer() {
+  peer.on('connection', c => handleConn(c));
+  peer.on('call', handleIncomingCall);
+  peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
 }
-
 function connectTo(id) {
-  if (!id || !peer || id === myPeerId || conns[id] || connecting[id]) return;
+  if (conns[id] || connecting[id] || id === myPeerId) return;
   connecting[id] = true;
-  let c;
-  try { c = peer.connect(id, { reliable: true }); }
-  catch (e) { delete connecting[id]; return; }
-  c._out = true;
-  handleConn(c);
+  handleConn(peer.connect(id, { reliable: true }));
 }
-
-/* عند تعارض اتصالين بين نفس الطرفين: يبقى الاتصال الذي بدأه أصغر المعرّفين، ويتفق الطرفان على ذلك */
 function handleConn(c) {
   c.on('open', () => {
-    const old = conns[c.peer];
-    if (old && old !== c && old.open) {
-      const winner = [myPeerId, c.peer].sort()[0];
-      const newWins = (c._out ? myPeerId : c.peer) === winner;
-      if (!newWins) { c.close(); return; }
-      conns[c.peer] = c;
-      old.close();
-    } else {
-      conns[c.peer] = c;
-    }
+    conns[c.peer] = c;
     delete connecting[c.peer];
-    if (c.peer === roomId) joinTries = 0;
-    safeSend(c, { type: 'join', user: myName, peerId: myPeerId, inCall: !!myStream });
-    sendWant(c.peer);
+    c.send({ type: 'join', user: myName, peerId: myPeerId });
+    sendWant(c.peer); // أعد إرسال حالة الإيقاف عند كل اتصال جديد
   });
   c.on('data', d => onData(d, c));
+  c.on('error', () => { delete connecting[c.peer]; });
   c.on('close', () => {
+    delete connecting[c.peer];
+    // اتصال مكرر قديم: لا نلمس الاتصال الحالي
     if (conns[c.peer] !== c) return;
     delete conns[c.peer];
-    delete connecting[c.peer];
     delete wantOff[c.peer];
     delete pausedBy[c.peer];
     if (peersList[c.peer]) {
       sys(`🔻 غادر ${peersList[c.peer]} المجموعة`);
       delete peersList[c.peer];
     }
-    removeVideo(c.peer);
     renderMembers();
-    if (c.peer === roomId && !isHost) onHostLost();
-    else if (!isHost && !(conns[roomId] && conns[roomId].open)) retryHost();
+    removeVideo(c.peer);
   });
-  c.on('error', () => {});
 }
-
-function onConnectFailed() {
-  Object.keys(connecting).forEach(id => { if (!conns[id]) delete connecting[id]; });
-  if (isHost || !peer || hostRetryTimer || (conns[roomId] && conns[roomId].open)) return;
-  if (!Object.keys(conns).length) onHostLost();
-}
-
-/* الزعيم غاب: أصغر الأعضاء معرّفاً يستعيد الغرفة، والباقون ينتظرون ثم يعيدون الاتصال */
-function onHostLost() {
-  if (isHost || !peer) return;
-  const others = Object.keys(conns).filter(id => id !== roomId);
-  const lowest = [myPeerId, ...others].sort()[0];
-  if (lowest === myPeerId) takeOver();
-  else retryHost();
-}
-
-function takeOver() {
-  if (!peer) return;
-  sys('👑 الزعيم غادر.. جاري استعادة الغرفة');
-  const old = peer;
-  peer = null;
-  conns = {}; connecting = {}; peersList = {};
-  renderMembers();
-  try { old.destroy(); } catch (e) {}
-  setTimeout(tryHost, 300);
-}
-
-function retryHost() {
-  if (hostRetryTimer) return;
-  hostRetries = 0;
-  const step = () => {
-    hostRetryTimer = null;
-    if (isHost || !peer || (conns[roomId] && conns[roomId].open)) return;
-    if (++hostRetries > 20) { toast('⚠️ تعذر الوصول للزعيم', true); return; }
-    connectTo(roomId);
-    hostRetryTimer = setTimeout(step, 2000);
-  };
-  hostRetryTimer = setTimeout(step, 2000);
-}
-
 function onData(d, c) {
   if (!d || typeof d !== 'object') return;
   switch (d.type) {
-    case 'join': {
-      const pid = String(d.peerId || '');
-      const user = String(d.user || '').slice(0, MAX_NAME);
-      if (!pid || pid === myPeerId) break;
-      peersList[pid] = user;
+    case 'join':
+      peersList[d.peerId] = String(d.user ?? '').slice(0, 40);
       renderMembers();
-      sys(`${user} انضم للمجموعة`);
+      sys(`${peersList[d.peerId]} انضم للمجموعة`);
       if (isHost) {
-        safeSend(c, { type: 'peers_list', list: [
-          { id: myPeerId, name: myName },
-          ...Object.keys(conns).filter(id => id !== pid && conns[id].open).map(id => ({ id, name: peersList[id] || '' }))
-        ] });
-        safeSend(c, { type: 'history', list: historyPayload() });
+        c.send({ type: 'peers_list', list: [{ id: myPeerId, name: myName }, ...Object.keys(conns).filter(id => id !== d.peerId).map(id => ({ id, name: peersList[id] }))] });
+        c.send({ type: 'history', list: history_.slice(-100) });
       }
-      if (myStream && (!d.inCall || myPeerId < pid)) callPeer(pid);
+      if (myStream && myPeerId < d.peerId) callPeer(d.peerId);
       break;
-    }
     case 'peers_list':
       if (!Array.isArray(d.list)) break;
-      d.list.forEach(p => {
-        if (p && typeof p.id === 'string' && p.id && p.id !== myPeerId) {
-          peersList[p.id] = String(p.name || '').slice(0, MAX_NAME);
-          connectTo(p.id);
-        }
-      });
+      d.list.forEach(p => { if (p && p.id && p.id !== myPeerId) { peersList[p.id] = p.name; connectTo(p.id); } });
       renderMembers();
       break;
     case 'history':
       if (Array.isArray(d.list)) d.list.forEach(m => pushMsg(m, true));
       break;
     case 'msg': case 'file': case 'voice':
+      d.sid = c.peer; // المرسل الحقيقي هو الاتصال نفسه، لا ما تدّعيه الرسالة
       pushMsg(d);
       break;
     case 'typing':
-      showTyping(String(d.user || '').slice(0, MAX_NAME));
+      showTyping(String(d.user ?? ''));
       break;
     case 'media':
-      if (d.kind === 'audio' || d.kind === 'video') onRemotePause(c.peer, d.kind, !!d.off);
+      onRemotePause(c.peer, d.kind, d.off);
       break;
   }
 }
 
 /* ---------- الأعضاء والكتابة ---------- */
 function renderMembers() {
-  const box = $('members');
-  box.textContent = '';
   const list = [{ name: myName + ' (أنت)', crown: isHost }];
-  Object.keys(peersList).forEach(id => list.push({ name: peersList[id] || 'عضو', crown: id === roomId }));
-  list.forEach(m => {
-    const s = document.createElement('span');
-    s.className = 'chip';
-    s.textContent = (m.crown ? '👑 ' : '') + m.name;
-    box.appendChild(s);
-  });
+  Object.keys(peersList).forEach(id => list.push({ name: peersList[id], crown: id === myRoom }));
+  $('members').innerHTML = list.map(m => `<span class="chip">${m.crown ? '👑 ' : ''}${esc(m.name)}</span>`).join('');
   $('count').textContent = list.length;
 }
 function showTyping(user) {
   $('typing').textContent = `✍️ ${user} يكتب...`;
   clearTimeout(typingTimer);
-  typingTimer = setTimeout(() => { $('typing').textContent = ''; }, 2500);
+  typingTimer = setTimeout(() => $('typing').textContent = '', 2500);
 }
 function notifyTyping() {
   const now = Date.now();
@@ -421,171 +315,94 @@ function notifyTyping() {
   sendAll({ type: 'typing', user: myName });
 }
 
-/* ---------- السجل والرسائل ---------- */
-function msgSize(m) { return (m.data ? m.data.length : 0) + (m.text ? m.text.length : 0) + 100; }
-function historyPayload() {
-  const out = [];
-  let budget = SEND_HIST_BYTES;
-  for (let i = history_.length - 1; i >= 0 && out.length < 100; i--) {
-    const size = msgSize(history_[i]);
-    if (size > budget) continue;
-    budget -= size;
-    out.unshift(history_[i]);
-  }
-  return out;
-}
+/* ---------- الرسائل ---------- */
 function publish(m) {
-  m.id = uid(); m.sid = myUid; m.user = myName; m.t = Date.now();
+  m.id = uid(); m.sid = myPeerId; m.user = myName; m.t = Date.now();
   pushMsg(m);
   sendAll(m);
 }
 function pushMsg(m, silent) {
-  if (!m || typeof m !== 'object' || typeof m.id !== 'string' || seen.has(m.id)) return;
-  if (m.type === 'msg') { if (typeof m.text !== 'string') return; m.text = m.text.slice(0, MAX_TEXT); }
-  else if (m.type !== 'file' && m.type !== 'voice') return;
-  m.user = String(m.user || '').slice(0, MAX_NAME);
-  m.t = Number(m.t) || Date.now();
+  if (!m || typeof m !== 'object' || !m.id || seen.has(m.id)) return;
+  if (!['msg', 'file', 'voice'].includes(m.type)) return;
   seen.add(m.id);
   history_.push(m);
-  histBytes += msgSize(m);
-  while ((history_.length > HIST_COUNT || histBytes > HIST_BYTES) && history_.length > 1) {
-    histBytes -= msgSize(history_.shift());
-  }
+  if (history_.length > 200) history_.shift();
   renderMsg(m);
-  if (silent || m.sid === myUid) return;
+  if (silent || m.sid === myPeerId) return;
   beep();
-  if (m.type === 'msg' && myName && m.text.includes('@' + myName)) toast(`💬 ${m.user} أشار إليك`, true);
+  if (m.type === 'msg' && String(m.text ?? '').includes('@' + myName)) toast(`💬 ${m.user} أشار إليك`, true);
   if (document.hidden) { unread++; document.title = `(${unread}) ${baseTitle}`; }
 }
-/* يُرجع نوع البيانات إن كانت base64 صحيحة، وإلا null */
-function dataMime(d) {
-  if (typeof d !== 'string' || d.length > 15e6) return null;
-  const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(d);
-  return m ? m[1].toLowerCase() : null;
-}
 function renderMsg(m) {
-  const mine = m.sid === myUid;
-  const wrap = document.createElement('div');
-  wrap.className = 'msg ' + (mine ? 'me' : 'other');
-
-  const head = document.createElement('b');
-  head.textContent = m.user || '';
-  const small = document.createElement('small');
-  small.textContent = new Date(m.t).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
-  head.appendChild(small);
-  wrap.appendChild(head);
-
+  const mine = m.sid === myPeerId;
+  const time = new Date(m.t).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+  let body = '';
   if (m.type === 'msg') {
-    String(m.text).split(/(@[^\s@]+)/).forEach(p => {
-      if (p.length > 1 && p.startsWith('@')) {
-        const s = document.createElement('span');
-        s.className = 'mention';
-        s.textContent = p;
-        wrap.appendChild(s);
-      } else {
-        wrap.appendChild(document.createTextNode(p));
-      }
-    });
+    body = esc(String(m.text ?? '').slice(0, 2000)).replace(/@([^\s@]+)/g, '<span class="mention">@$1</span>');
   } else if (m.type === 'voice') {
-    const mime = dataMime(m.data);
-    if (!mime || !SAFE_AUDIO.test(mime)) return;
-    const a = document.createElement('audio');
-    a.controls = true;
-    a.src = m.data;
-    wrap.appendChild(a);
+    if (!isSafeData(m.data)) return;
+    body = `<audio controls src="${esc(m.data)}"></audio>`;
   } else if (m.type === 'file') {
-    const mime = dataMime(m.data);
-    if (!mime) return;
-    if (SAFE_IMG.test(mime)) {
-      const img = document.createElement('img');
-      img.className = 'media';
-      img.alt = '';
-      img.src = m.data;
-      wrap.appendChild(img);
-    } else if (SAFE_VIDEO.test(mime)) {
-      const v = document.createElement('video');
-      v.className = 'media';
-      v.controls = true;
-      v.src = m.data;
-      wrap.appendChild(v);
-    } else {
-      const a = document.createElement('a');
-      a.className = 'dl';
-      a.href = m.data;
-      a.download = String(m.name || 'file').slice(0, 120);
-      a.textContent = '📥 تحميل: ' + a.download;
-      wrap.appendChild(a);
-    }
+    if (!isSafeData(m.data)) return;
+    const ft = String(m.ftype || '');
+    if (ft.startsWith('image/')) body = `<img class="media" src="${esc(m.data)}" alt="">`;
+    else if (ft.startsWith('video/')) body = `<video class="media" src="${esc(m.data)}" controls></video>`;
+    else body = `<a class="dl" href="${esc(m.data)}" download="${esc(m.name)}">📥 تحميل: ${esc(m.name)}</a>`;
   }
-  $('chat').appendChild(wrap);
-  scrollChat();
+  addEl(`<div class="msg ${mine ? 'me' : 'other'}"><b>${esc(m.user)} <small>${time}</small></b>${body}</div>`);
 }
+function isSafeData(d) { return typeof d === 'string' && d.length < 40e6 && SAFE_DATA_RE.test(d); }
 function send() {
   const i = $('msgInput');
   const t = i.value.trim();
   if (!t) return;
-  publish({ type: 'msg', text: t.slice(0, MAX_TEXT) });
+  publish({ type: 'msg', text: t.slice(0, 2000) });
   i.value = '';
   i.focus();
 }
 function onFile(e) {
-  const f = e.target.files && e.target.files[0];
+  const f = e.target.files[0];
   e.target.value = '';
   if (!f) return;
-  if (f.size > MAX_FILE) { toast('⚠️ الملف أكبر من 10MB', true); return; }
-  if (f.size > 2e6) toast('⏳ ملف كبير.. قد يستغرق لحظات');
+  if (f.size > 25e6) { toast('⚠️ الملف أكبر من 25MB', true); return; }
+  if (f.size > 10e6) toast('⏳ ملف كبير.. قد يستغرق لحظات');
   const r = new FileReader();
-  r.onload = () => {
-    let url = r.result;
-    if (!dataMime(url)) url = url.replace(/^data:[^,]*,/, 'data:application/octet-stream;base64,');
-    if (!dataMime(url)) { toast('❌ تعذر إرسال الملف', true); return; }
-    publish({ type: 'file', name: f.name.slice(0, 120), data: url });
-  };
-  r.onerror = () => toast('❌ تعذر قراءة الملف', true);
+  r.onload = () => publish({ type: 'file', name: f.name.slice(0, 120), ftype: f.type || 'application/octet-stream', data: r.result });
   r.readAsDataURL(f);
 }
 async function toggleVoice() {
   const btn = $('recordBtn');
   if (!recording) {
-    if (!window.MediaRecorder || !navigator.mediaDevices) { toast('❌ المتصفح لا يدعم التسجيل', true); return; }
     let s;
-    try { s = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch (e) { toast('❌ يلزم السماح بالمايك للتسجيل', true); return; }
-    chunks = [];
-    const type = ['audio/webm', 'audio/mp4', 'audio/ogg']
-      .find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
     try {
-      recorder = type ? new MediaRecorder(s, { mimeType: type }) : new MediaRecorder(s);
-    } catch (e) {
-      s.getTracks().forEach(t => t.stop());
-      toast('❌ تعذر بدء التسجيل', true);
-      return;
-    }
-    const rec = recorder;
-    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop = () => {
-      s.getTracks().forEach(t => t.stop());
-      const mime = (rec.mimeType || type || 'audio/webm').split(';')[0];
-      const blob = new Blob(chunks, { type: mime });
+      s = await navigator.mediaDevices.getUserMedia({ audio: true });
       chunks = [];
-      if (blob.size > MAX_FILE) { toast('⚠️ التسجيل أكبر من 10MB', true); return; }
-      const r = new FileReader();
-      r.onload = () => {
-        if (dataMime(r.result)) publish({ type: 'voice', data: r.result });
-        else toast('❌ تعذر إرسال التسجيل', true);
+      const rec = new MediaRecorder(s);
+      recorder = rec;
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        s.getTracks().forEach(t => t.stop());
+        const parts = chunks;
+        chunks = [];
+        if (!parts.length) return;
+        const r = new FileReader();
+        r.onload = () => publish({ type: 'voice', data: r.result });
+        r.readAsDataURL(new Blob(parts, { type: rec.mimeType || 'audio/webm' }));
       };
-      r.readAsDataURL(blob);
-    };
-    rec.start();
-    recording = true;
-    btn.classList.add('rec');
-    btn.textContent = '⏹️';
-    toast('🔴 جاري التسجيل.. اضغط ثانية للإرسال');
+      rec.start();
+      recording = true;
+      btn.classList.add('rec');
+      btn.textContent = '⏹️';
+      toast('🔴 جاري التسجيل.. اضغط ثانية للإرسال');
+    } catch (e) {
+      if (s) s.getTracks().forEach(t => t.stop());
+      toast('❌ تعذر بدء التسجيل (تحقق من المايك والإذن)', true);
+    }
   } else {
+    recorder.stop();
     recording = false;
     btn.classList.remove('rec');
     btn.textContent = '🎙️';
-    if (recorder && recorder.state !== 'inactive') recorder.stop();
   }
 }
 
@@ -596,113 +413,88 @@ function getMedia(isVideo) {
     video: isVideo ? { facingMode: { ideal: facing }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 15, max: 24 } } : false
   });
 }
-/* إن تعذر الفيديو تُفتح مكالمة صوتية بدلاً منه */
-async function acquireMedia(wantVideo) {
-  try {
-    return { stream: await getMedia(wantVideo), video: wantVideo };
-  } catch (e) {
-    if (!wantVideo) throw e;
-    const stream = await getMedia(false);
-    toast('⚠️ الكاميرا غير متاحة.. انضممت صوتياً');
-    return { stream, video: false };
-  }
-}
 async function startGroupCall(isVideo) {
-  if (!peer || starting) return;
+  if (!peer) return;
   if (myStream) { toast('أنت في مكالمة بالفعل', true); return; }
-  starting = true;
-  let res;
-  try { res = await acquireMedia(isVideo); }
-  catch (e) { toast('❌ يتطلب الإذن للمايك والكاميرا', true); return; }
-  finally { starting = false; }
-  myStream = res.stream;
-  isVideoCallActive = res.video;
-  facing = 'user';
+  try {
+    facing = 'user';
+    isVideoCallActive = isVideo;
+    myStream = await getMedia(isVideo);
+  } catch (e) {
+    isVideoCallActive = false;
+    toast('❌ يتطلب الإذن للمايك والكاميرا', true);
+    return;
+  }
   startCallUI();
   Object.keys(conns).forEach(id => callPeer(id));
-  sys(isVideoCallActive ? '📹 بدأت مكالمة الفيديو الجماعية' : '📞 بدأت المكالمة الصوتية');
+  sys(isVideo ? '📹 بدأت مكالمة الفيديو الجماعية' : '📞 بدأت المكالمة الصوتية');
 }
 function startCallUI() {
   $('videoArea').style.display = 'grid';
   $('endCallBtn').style.display = 'flex';
-  ['switchCamBtn', 'camBtn', 'screenBtn'].forEach(id => { $(id).style.display = isVideoCallActive ? 'flex' : 'none'; });
+  // الأزرار تبدأ من حالتها الطبيعية لأن الستريم جديد
+  $('micBtn').classList.remove('off');
+  $('camBtn').classList.remove('off');
+  ['switchCamBtn', 'camBtn', 'screenBtn'].forEach(id => $(id).style.display = isVideoCallActive ? 'flex' : 'none');
   addVideo('local', myName + ' (أنت)', myStream, true);
 }
 function callPeer(id) {
-  if (!myStream || !peer || activeCalls[id] || id === myPeerId) return;
-  let call;
-  try { call = peer.call(id, myStream, { metadata: { user: myName, video: isVideoCallActive } }); }
-  catch (e) { return; }
+  if (!myStream || activeCalls[id] || id === myPeerId) return;
+  const call = peer.call(id, myStream, { metadata: { user: myName, video: isVideoCallActive } });
   if (call) setupCall(call);
 }
 function handleIncomingCall(call) {
-  const existing = activeCalls[call.peer];
-  // تعارض مكالمتين بين نفس الطرفين: تبقى المكالمة التي بدأها أصغر المعرّفين
-  if (existing && myPeerId < call.peer) { call.close(); return; }
   if (myStream) { answerCall(call); return; }
-  callQueue = callQueue.filter(c => c.peer !== call.peer);
   callQueue.push(call);
-  call.on('close', () => {
-    callQueue = callQueue.filter(c => c !== call);
-    if (pendingCall === call) { pendingCall = null; showNextCall(); }
-  });
   if (!pendingCall) showNextCall();
 }
 function showNextCall() {
   pendingCall = callQueue.shift() || null;
   if (pendingCall) {
-    const meta = pendingCall.metadata || {};
-    $('callText').textContent = `📞 مكالمة ${meta.video ? 'فيديو' : 'صوتية'} واردة من ${meta.user || 'عضو'}`;
+    const v = pendingCall.metadata?.video;
+    $('callText').textContent = `📞 مكالمة ${v ? 'فيديو' : 'صوتية'} واردة من ${pendingCall.metadata?.user || 'عضو'}`;
   }
   $('callModal').classList.toggle('show', !!pendingCall);
 }
 async function acceptCall() {
   const call = pendingCall;
   if (!call) return;
-  if (!myStream) {
-    const wantVideo = !!(call.metadata && call.metadata.video);
-    try {
-      const res = await acquireMedia(wantVideo);
-      myStream = res.stream;
-      isVideoCallActive = res.video;
-      facing = 'user';
-    } catch (e) {
-      pendingCall = null;
-      call.close();
-      toast('❌ تعذر فتح الكاميرا أو المايك', true);
-      showNextCall();
-      return;
-    }
-    startCallUI();
+  try {
+    facing = 'user';
+    isVideoCallActive = !!call.metadata?.video;
+    myStream = await getMedia(isVideoCallActive);
+  } catch (e) {
+    call.close();
+    toast('❌ تعذر فتح الكاميرا أو المايك', true);
+    showNextCall();
+    return;
   }
-  pendingCall = null;
+  startCallUI();
   answerCall(call);
-  const rest = callQueue.splice(0);
-  rest.forEach(answerCall);
+  callQueue.forEach(answerCall);
+  callQueue = [];
+  pendingCall = null;
   showNextCall();
 }
 function declineCall() {
-  const c = pendingCall;
-  pendingCall = null;
-  if (c) c.close();
+  if (pendingCall) pendingCall.close();
   showNextCall();
 }
 function answerCall(call) {
-  if (!myStream) return;
-  try { call.answer(myStream); } catch (e) { return; }
+  call.answer(myStream);
   setupCall(call);
 }
 function setupCall(call) {
   const old = activeCalls[call.peer];
   activeCalls[call.peer] = call;
-  if (old && old !== call) { try { old.close(); } catch (e) {} }
+  if (old && old !== call) old.close();
+  // طبّق حالة الإيقاف الحالية على الاتصال الجديد
   ['audio', 'video'].forEach(kind => {
-    if (pausedBy[call.peer] && pausedBy[call.peer][kind]) applyOutgoing(call.peer, kind);
+    if (pausedBy[call.peer]?.[kind]) applyOutgoing(call.peer, kind);
   });
   sendWant(call.peer);
   call.on('stream', s => {
-    const label = (call.metadata && call.metadata.user) || peersList[call.peer] || 'عضو';
-    addVideo(call.peer, label, s, false);
+    addVideo(call.peer, call.metadata?.user || peersList[call.peer] || 'عضو', s, false);
     optimizeBandwidth(call.peerConnection);
   });
   call.on('close', () => {
@@ -711,68 +503,68 @@ function setupCall(call) {
       removeVideo(call.peer);
     }
   });
-  call.on('error', () => {});
 }
 function optimizeBandwidth(pc) {
-  if (!pc || !pc.getSenders) return;
+  if (!pc) return;
   pc.getSenders().forEach(s => {
     if (s.track && s.track.kind === 'video') {
-      try {
-        const p = s.getParameters();
-        if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-        p.encodings[0].maxBitrate = 600000;
-        s.setParameters(p).catch(() => {});
-      } catch (e) {}
+      const p = s.getParameters();
+      if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+      p.encodings[0].maxBitrate = 600000;
+      s.setParameters(p).catch(() => {});
     }
   });
 }
 function addVideo(id, label, stream, isLocal) {
-  const elId = 'vid-' + id;
-  let card = document.getElementById(elId);
+  let card = document.getElementById('vid-' + id);
   if (!card) {
     card = document.createElement('div');
     card.className = 'video-card';
-    card.id = elId;
+    card.id = 'vid-' + id;
 
-    const v = document.createElement('video');
-    v.autoplay = true;
-    v.playsInline = true;
-    v.muted = !!isLocal;
-    card.appendChild(v);
+    const video = document.createElement('video');
+    video.autoplay = true;
+    video.setAttribute('playsinline', '');
+    if (isLocal) video.muted = true;
+    card.appendChild(video);
 
-    const lab = document.createElement('div');
-    lab.className = 'user-label';
-    card.appendChild(lab);
-
-    const off = document.createElement('div');
-    off.className = 'vid-off';
-    off.innerHTML = '<span class="t-off">🚫 الفيديو متوقف</span><span class="t-audio">🎙️ مكالمة صوتية</span>';
-    card.appendChild(off);
+    const lbl = document.createElement('div');
+    lbl.className = 'user-label';
+    lbl.textContent = label;
+    card.appendChild(lbl);
 
     if (!isLocal) {
+      // الأزرار تُنشأ كعناصر DOM مباشرة حتى لا يُدرج معرّف العضو داخل كود JS
       const btns = document.createElement('div');
       btns.className = 'vid-btns';
+
       const mb = document.createElement('button');
       mb.className = 'vid-btn';
       mb.id = 'mute-' + id;
       mb.title = 'كتم صوته عندي';
       mb.textContent = '🔊';
       mb.addEventListener('click', () => toggleRemoteAudio(id));
+
       const hb = document.createElement('button');
       hb.className = 'vid-btn';
       hb.id = 'hide-' + id;
       hb.title = 'إيقاف فيديوه عندي';
       hb.textContent = '🎥';
       hb.addEventListener('click', () => toggleRemoteVideo(id));
-      btns.append(mb, hb);
+
+      btns.appendChild(mb);
+      btns.appendChild(hb);
       card.appendChild(btns);
+
+      const off = document.createElement('div');
+      off.className = 'vid-off';
+      off.textContent = '🚫 الفيديو متوقف عندك';
+      card.appendChild(off);
     }
     $('videoArea').appendChild(card);
   }
-  card.querySelector('.user-label').textContent = label;
   const v = card.querySelector('video');
-  if (v.srcObject !== stream || isLocal) { v.srcObject = null; v.srcObject = stream; }
-  card.classList.toggle('audio-only', !stream || !stream.getVideoTracks().length);
+  v.srcObject = stream;
   v.play().catch(() => {});
   if (!isLocal) applyRemoteState(id);
 }
@@ -788,15 +580,16 @@ function outgoingTrack(kind) {
   if (kind === 'audio') return myStream.getAudioTracks()[0] || null;
   return (screenStream ? screenStream.getVideoTracks()[0] : myStream.getVideoTracks()[0]) || null;
 }
+// يوقف أو يرجّع الإرسال لهذا الشخص فقط، لأن كل شخص له PeerConnection مستقل
 function applyOutgoing(peerId, kind) {
-  const call = activeCalls[peerId];
-  const pc = call && call.peerConnection;
-  if (!pc || !pc.getTransceivers) return;
-  const tr = pc.getTransceivers().find(t => t.receiver && t.receiver.track && t.receiver.track.kind === kind);
-  if (!tr || !tr.sender) return;
-  const off = !!(pausedBy[peerId] && pausedBy[peerId][kind]);
-  tr.sender.replaceTrack(off ? null : outgoingTrack(kind)).catch(() => {});
+  const pc = activeCalls[peerId]?.peerConnection;
+  if (!pc) return;
+  const sender = pc.getTransceivers().find(t => t.receiver.track && t.receiver.track.kind === kind)?.sender;
+  if (!sender) return;
+  const off = !!pausedBy[peerId]?.[kind];
+  sender.replaceTrack(off ? null : outgoingTrack(kind)).catch(() => {});
 }
+// طلب من الطرف الثاني يوقف إرساله لي (يُرسل فقط عند التغيير)
 function requestRemote(peerId, kind, off) {
   wantOff[peerId] = wantOff[peerId] || {};
   if (!!wantOff[peerId][kind] === !!off) return;
@@ -806,17 +599,19 @@ function requestRemote(peerId, kind, off) {
 function sendWant(peerId) {
   const c = conns[peerId];
   if (!c || !c.open) return;
-  ['audio', 'video'].forEach(kind => {
-    safeSend(c, { type: 'media', kind, off: !!(wantOff[peerId] && wantOff[peerId][kind]) });
-  });
+  ['audio', 'video'].forEach(kind =>
+    c.send({ type: 'media', kind, off: !!wantOff[peerId]?.[kind] })
+  );
 }
+// استقبال طلب من الطرف الآخر: يوقف إرسالي له أو يرجعه
 function onRemotePause(peerId, kind, off) {
+  if (kind !== 'audio' && kind !== 'video') return;
   pausedBy[peerId] = pausedBy[peerId] || {};
   pausedBy[peerId][kind] = !!off;
   applyOutgoing(peerId, kind);
 }
 
-/* ---------- التحكم بالأصوات والفيديوهات البعيدة ---------- */
+/* ---------- التحكم بالأصوات والفيديوهات البعيدة (محلي + طلب إيقاف الإرسال) ---------- */
 function getRS(id) {
   if (!remoteState[id]) remoteState[id] = { muted: false, hidden: false };
   return remoteState[id];
@@ -824,8 +619,10 @@ function getRS(id) {
 function applyRemoteState(id) {
   const s = getRS(id);
   const muted = s.muted || allRemoteMuted;
+  // نطلب من الطرف الآخر يوقف إرساله لنا فعلياً
   requestRemote(id, 'audio', muted);
   requestRemote(id, 'video', s.hidden);
+
   const card = document.getElementById('vid-' + id);
   if (!card) return;
   const v = card.querySelector('video');
@@ -860,65 +657,44 @@ function toggleAllRemote() {
 /* ---------- أدوات المكالمة ---------- */
 function endCall() {
   const calls = Object.values(activeCalls);
-  const queued = [...callQueue, ...(pendingCall ? [pendingCall] : [])];
   activeCalls = {};
-  callQueue = [];
-  pendingCall = null;
-  calls.forEach(c => { try { c.close(); } catch (e) {} });
-  queued.forEach(c => { try { c.close(); } catch (e) {} });
+  calls.forEach(c => c.close());
   [myStream, screenStream].forEach(s => s && s.getTracks().forEach(t => t.stop()));
-  myStream = null;
-  screenStream = null;
-  isVideoCallActive = false;
-  switching = false;
-  facing = 'user';
-  $('callModal').classList.remove('show');
-
-  Object.keys(pausedBy).forEach(k => delete pausedBy[k]);
-  Object.keys(wantOff).forEach(k => { wantOff[k] = {}; sendWant(k); });
-  Object.keys(remoteState).forEach(k => delete remoteState[k]);
-  allRemoteMuted = false;
-
+  myStream = null; screenStream = null;
+  isVideoCallActive = false; switching = false; facing = 'user';
   $('videoArea').innerHTML = '';
   $('videoArea').style.display = 'none';
-  ['switchCamBtn', 'camBtn', 'screenBtn', 'endCallBtn'].forEach(id => { $(id).style.display = 'none'; });
+  ['switchCamBtn', 'camBtn', 'screenBtn', 'endCallBtn'].forEach(id => $(id).style.display = 'none');
   $('micBtn').classList.remove('off');
   $('camBtn').classList.remove('off');
   $('screenBtn').classList.remove('on');
-  $('allMuteBtn').classList.remove('off');
-  toast('🔴 انتهت المكالمة');
+  toast('🔴 انتهت المكالمة الجماعية');
 }
 function toggleMic() {
-  const t = myStream && myStream.getAudioTracks()[0];
+  const t = myStream?.getAudioTracks()[0];
   if (!t) { toast('⚠️ لا توجد مكالمة جارية', true); return; }
   t.enabled = !t.enabled;
   $('micBtn').classList.toggle('off', !t.enabled);
   toast(t.enabled ? '🎤 الميكروفون يعمل' : '🔇 تم كتم الميكروفون');
 }
 function toggleCam() {
-  const t = myStream && myStream.getVideoTracks()[0];
-  if (!t) { toast('⚠️ لا توجد كاميرا في هذه المكالمة', true); return; }
+  const t = myStream?.getVideoTracks()[0];
+  if (!t) return;
   t.enabled = !t.enabled;
   $('camBtn').classList.toggle('off', !t.enabled);
   toast(t.enabled ? '🎥 الكاميرا تعمل' : '🚫 الكاميرا متوقفة');
 }
+// يحدّث الفيديو المرسل لكل اتصال، ويحترم من أوقف الفيديو عنده
 function replaceVideo() {
   Object.keys(activeCalls).forEach(id => applyOutgoing(id, 'video'));
 }
 async function toggleScreen() {
   if (!myStream || !isVideoCallActive) { toast('ابدأ مكالمة فيديو أولاً', true); return; }
   if (screenStream) { stopScreen(); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-    toast('⚠️ المتصفح لا يدعم مشاركة الشاشة', true);
-    return;
-  }
-  let s;
-  try { s = await navigator.mediaDevices.getDisplayMedia({ video: true }); }
+  try { screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true }); }
   catch (e) { return; }
-  if (!myStream) { s.getTracks().forEach(t => t.stop()); return; }
-  screenStream = s;
-  const tr = s.getVideoTracks()[0];
-  if (tr) tr.onended = stopScreen;
+  const tr = screenStream.getVideoTracks()[0];
+  tr.onended = stopScreen;
   replaceVideo();
   addVideo('local', myName + ' (شاشتك)', screenStream, true);
   $('screenBtn').classList.add('on');
@@ -928,7 +704,7 @@ function stopScreen() {
   screenStream.getTracks().forEach(t => t.stop());
   screenStream = null;
   replaceVideo();
-  if (myStream) addVideo('local', myName + ' (أنت)', myStream, true);
+  addVideo('local', myName + ' (أنت)', myStream, true);
   $('screenBtn').classList.remove('on');
 }
 async function switchCamera() {
@@ -939,32 +715,30 @@ async function switchCamera() {
   try {
     if (old) { old.stop(); myStream.removeTrack(old); }
     await new Promise(r => setTimeout(r, 250));
-    const ns = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: next }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 15, max: 24 } }
-    });
-    myStream.addTrack(ns.getVideoTracks()[0]);
-    facing = next;
+    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: next }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 15, max: 24 } } });
+    const nt = ns.getVideoTracks()[0];
+    myStream.addTrack(nt);
     replaceVideo();
     addVideo('local', myName + ' (أنت)', myStream, true);
+    facing = next;
     toast(next === 'environment' ? '📷 الكاميرا الخلفية' : '🤳 الكاميرا الأمامية');
   } catch (e) {
     toast('❌ تعذر تبديل الكاميرا', true);
     try {
       const fs = await navigator.mediaDevices.getUserMedia({ video: true });
-      myStream.addTrack(fs.getVideoTracks()[0]);
+      const ft = fs.getVideoTracks()[0];
+      myStream.addTrack(ft);
       replaceVideo();
       addVideo('local', myName + ' (أنت)', myStream, true);
     } catch (_) {}
-  } finally {
-    switching = false;
-  }
+  } finally { switching = false; }
 }
 
 /* ---------- الخروج ---------- */
 function leaveRoom() {
   endCall();
-  Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
-  if (peer) { try { peer.destroy(); } catch (e) {} }
+  Object.values(conns).forEach(c => c.close());
+  if (peer) peer.destroy();
   window.onbeforeunload = null;
   location.reload();
 }
