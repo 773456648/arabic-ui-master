@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>💎 FADI SYSTEM ULTRA | منظومة فادي الذهبية</title>
-<meta name="claude:search" content="منظومة دردشة جماعية ومكالمات صوت وفيديو مباشرة بين أعضاء غرفة خاصة، مع مشاركة الشاشة والملفات والرسائل الصوتية والإشعارات.">
+<meta name="description" content="منظومة دردشة جماعية ومكالمات صوت وفيديو مباشرة بين أعضاء غرفة خاصة، مع مشاركة الشاشة والملفات والرسائل الصوتية والإشعارات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -20,8 +20,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;background:ra
 .sub{margin-top:8px;font-size:14px;color:#ccc;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
 .ghost{background:none;border:1px solid var(--red);color:var(--red);border-radius:20px;padding:3px 12px;cursor:pointer;font-size:13px}
 .box{background:var(--card);border:2px solid var(--neon);border-radius:30px;padding:30px;box-shadow:0 0 40px rgba(0,255,255,.3)}
-.setup input{width:100%;padding:18px;margin:10px 0;background:var(--input);border:2px solid transparent;border-radius:20px;color:#fff;font-size:18px;text-align:center;font-weight:bold;transition:.3s}
+.setup input{width:100%;padding:16px 18px;margin:8px 0;background:var(--input);border:2px solid transparent;border-radius:20px;color:#fff;font-size:17px;text-align:center;font-weight:bold;transition:.3s}
 .setup input:focus{border-color:var(--gold);box-shadow:0 0 25px var(--gold);outline:none}
+.turn-box{margin-top:12px;background:rgba(0,0,0,.25);border:1px solid rgba(0,255,255,.35);border-radius:20px;padding:14px}
+.turn-box summary{cursor:pointer;color:var(--neon);font-weight:bold;font-size:14px;list-style:none}
+.turn-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.turn-grid input{margin:0;padding:12px;font-size:14px}
 .btn-enter{width:100%;padding:18px;background:linear-gradient(45deg,var(--gold),var(--gold2));border:none;border-radius:20px;color:#000;font-weight:bold;font-size:20px;cursor:pointer;margin-top:15px;box-shadow:0 0 30px var(--gold);transition:.3s}
 .btn-enter:hover{transform:scale(1.02)}
 .btn-enter.no{background:var(--red);color:#fff;box-shadow:0 0 20px var(--red)}
@@ -82,7 +86,16 @@ audio{width:100%;margin-top:5px}
 
 <div class="box setup" id="setup">
   <input type="text" id="userName" placeholder="الاسم الثلاثي" autocomplete="off">
-  <input type="text" id="roomNum" placeholder="رقم الغرفة" autocomplete="off" onkeydown="if(event.key==='Enter')initFadi()">
+  <input type="text" id="roomNum" placeholder="رقم الغرفة" autocomplete="off">
+  <input type="password" id="roomPass" placeholder="كلمة مرور الغرفة (اختياري)" autocomplete="off" onkeydown="if(event.key==='Enter')initFadi()">
+  <details class="turn-box">
+    <summary>🌐 إعدادات TURN Server (اختياري - لتحسين المكالمات خلف NAT)</summary>
+    <div class="turn-grid">
+      <input type="text" id="turnUrls" placeholder="TURN URL (مثال: turn:relay.example.com:3478)" autocomplete="off">
+      <input type="text" id="turnUser" placeholder="اسم مستخدم TURN" autocomplete="off">
+      <input type="password" id="turnPass" placeholder="كلمة مرور TURN" autocomplete="off">
+    </div>
+  </details>
   <button class="btn-enter" onclick="initFadi()">🚀 ادخل المنظومة</button>
 </div>
 
@@ -121,12 +134,16 @@ audio{width:100%;margin-top:5px}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
-const cfg = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
+const baseIceServers = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' }
+];
 const baseTitle = document.title;
-// بيانات الملفات والصوت لازم تكون base64 فقط، بدون أي علامات قد تكسر الخاصية
 const SAFE_DATA_RE = /^data:[a-z0-9.+-]+\/[a-z0-9.+-]+(;[a-z0-9=.+-]+)*;base64,[a-z0-9+/=]+$/i;
 
-let peer = null, myName = '', myRoom = '', myPeerId = '', isHost = false;
+let rtcConfig = { config: { iceServers: [...baseIceServers] } };
+let peer = null, myName = '', myRoom = '', myPassHash = '', myPeerId = '', isHost = false;
+let authorizedPeers = new Set();
 let conns = {}, connecting = {}, activeCalls = {}, peersList = {};
 let callQueue = [], pendingCall = null;
 let myStream = null, screenStream = null, isVideoCallActive = false, facing = 'user', switching = false;
@@ -134,8 +151,8 @@ let recorder = null, chunks = [], recording = false;
 let history_ = [], seen = new Set(), typingTimer = null, lastTyping = 0, unread = 0, audioCtx = null;
 let allRemoteMuted = false;
 const remoteState = {};
-const wantOff = {};  // peerId -> {audio, video}: ما أطلبه أنا من الطرف الآخر يوقف إرساله لي
-const pausedBy = {}; // peerId -> {audio, video}: ما طلبه الطرف الآخر مني يوقف إرسالي له
+const wantOff = {};  // peerId -> {audio, video}
+const pausedBy = {}; // peerId -> {audio, video}
 
 /* ---------- أدوات عامة ---------- */
 function toast(msg, gold) {
@@ -146,14 +163,38 @@ function toast(msg, gold) {
   $('toasts').appendChild(t);
   setTimeout(() => t.remove(), 3200);
 }
-function notifyServerRoomEvent(action, password = '') {
+async function hashPass(pass) {
+  if (!pass) return '';
+  if (crypto?.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return 'plain:' + pass;
+}
+function buildRtcConfig() {
+  const urlsRaw = $('turnUrls').value.trim();
+  const username = $('turnUser').value.trim();
+  const credential = $('turnPass').value;
+  const iceServers = [...baseIceServers];
+  if (urlsRaw) {
+    const urls = urlsRaw.split(',').map(u => u.trim()).filter(Boolean);
+    if (urls.length) {
+      const turnServer = { urls };
+      if (username) turnServer.username = username;
+      if (credential) turnServer.credential = credential;
+      iceServers.push(turnServer);
+    }
+  }
+  rtcConfig = { config: { iceServers } };
+}
+function notifyServerRoomEvent(action) {
   fetch('/api/room-event', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      action: action,
+      action,
       room: myRoom,
-      password: password,
+      protected: !!myPassHash,
       user: myName
     })
   }).catch(() => {});
@@ -166,7 +207,11 @@ function addEl(html) {
   chatBox().scrollTop = chatBox().scrollHeight;
 }
 function chatBox() { return $('chat'); }
-function sendAll(obj) { Object.values(conns).forEach(c => { if (c.open) c.send(obj); }); }
+function sendAll(obj) {
+  Object.entries(conns).forEach(([peerId, c]) => {
+    if (c.open && authorizedPeers.has(peerId)) c.send(obj);
+  });
+}
 function beep() {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -181,10 +226,13 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- الدخول والاتصال ---------- */
-function initFadi() {
+async function initFadi() {
   myName = $('userName').value.trim();
   myRoom = $('roomNum').value.trim();
+  const rawPass = $('roomPass').value;
   if (!myName || !myRoom) { toast('❌ اكتب اسمك ورقم الغرفة', true); return; }
+  myPassHash = await hashPass(rawPass);
+  buildRtcConfig();
   $('setup').style.display = 'none';
   $('inputSection').style.display = 'flex';
   toast('⚡ جاري الاتصال...');
@@ -192,10 +240,10 @@ function initFadi() {
 }
 function tryHost() {
   myPeerId = myRoom;
-  peer = new Peer(myPeerId, cfg);
+  peer = new Peer(myPeerId, rtcConfig);
   peer.on('open', () => {
     isHost = true;
-    $('role').textContent = '👑 زعيم المجموعة';
+    $('role').textContent = myPassHash ? '👑 زعيم المجموعة (محمية)' : '👑 زعيم المجموعة';
     $('roomLabel').textContent = 'غرفة ' + myRoom;
     sys('👑 أنت الزعيم.. الغرفة جاهزة للمتصلين');
     toast('👑 أنت الزعيم', true);
@@ -211,11 +259,11 @@ function tryHost() {
 function joinRoom() {
   isHost = false;
   myPeerId = myRoom + '-' + Math.floor(1000 + Math.random() * 9000);
-  peer = new Peer(myPeerId, cfg);
+  peer = new Peer(myPeerId, rtcConfig);
   peer.on('open', () => {
     $('role').textContent = '👤 عضو في المجموعة';
     $('roomLabel').textContent = 'غرفة ' + myRoom;
-    sys('✅ دخلت المجموعة بنجاح');
+    sys('🔐 جاري التحقق من كلمة مرور الغرفة...');
     notifyServerRoomEvent('join');
     setupPeer();
     connectTo(myRoom);
@@ -223,7 +271,7 @@ function joinRoom() {
   });
   peer.on('error', err => {
     if (err.type === 'peer-unavailable') {
-      delete connecting[myRoom]; // حتى نقدر نعيد المحاولة لاحقاً
+      delete connecting[myRoom];
       if (!Object.keys(conns).length) toast('⚠️ الزعيم غير متصل بهذه الغرفة', true);
     } else toast('⚠️ خطأ اتصال: ' + err.type, true);
   });
@@ -242,16 +290,15 @@ function handleConn(c) {
   c.on('open', () => {
     conns[c.peer] = c;
     delete connecting[c.peer];
-    c.send({ type: 'join', user: myName, peerId: myPeerId });
-    sendWant(c.peer); // أعد إرسال حالة الإيقاف عند كل اتصال جديد
+    c.send({ type: 'join', user: myName, peerId: myPeerId, passHash: myPassHash });
   });
   c.on('data', d => onData(d, c));
   c.on('error', () => { delete connecting[c.peer]; });
   c.on('close', () => {
     delete connecting[c.peer];
-    // اتصال مكرر قديم: لا نلمس الاتصال الحالي
     if (conns[c.peer] !== c) return;
     delete conns[c.peer];
+    authorizedPeers.delete(c.peer);
     delete wantOff[c.peer];
     delete pausedBy[c.peer];
     if (peersList[c.peer]) {
@@ -264,27 +311,61 @@ function handleConn(c) {
 }
 function onData(d, c) {
   if (!d || typeof d !== 'object') return;
+
+  if (d.type === 'auth_denied') {
+    toast('❌ كلمة مرور الغرفة غير صحيحة', true);
+    sys('🚫 تم رفض الدخول بسبب كلمة المرور');
+    c.close();
+    setTimeout(leaveRoom, 1200);
+    return;
+  }
+
+  if (d.type === 'join') {
+    if (isHost && myPassHash && d.passHash !== myPassHash) {
+      c.send({ type: 'auth_denied' });
+      setTimeout(() => c.close(), 200);
+      return;
+    }
+    authorizedPeers.add(c.peer);
+    peersList[d.peerId] = String(d.user ?? '').slice(0, 40);
+    renderMembers();
+    sys(`${peersList[d.peerId]} انضم للمجموعة`);
+    sendWant(c.peer);
+    if (isHost) {
+      const peerEntries = Object.keys(conns)
+        .filter(id => id !== d.peerId && authorizedPeers.has(id))
+        .map(id => ({ id, name: peersList[id] }));
+      c.send({
+        type: 'peers_list',
+        passHash: myPassHash,
+        list: [{ id: myPeerId, name: myName }, ...peerEntries]
+      });
+      c.send({ type: 'history', list: history_.slice(-100) });
+    }
+    if (myStream && myPeerId < d.peerId) callPeer(d.peerId);
+    return;
+  }
+
+  if (!authorizedPeers.has(c.peer)) return;
+
   switch (d.type) {
-    case 'join':
-      peersList[d.peerId] = String(d.user ?? '').slice(0, 40);
-      renderMembers();
-      sys(`${peersList[d.peerId]} انضم للمجموعة`);
-      if (isHost) {
-        c.send({ type: 'peers_list', list: [{ id: myPeerId, name: myName }, ...Object.keys(conns).filter(id => id !== d.peerId).map(id => ({ id, name: peersList[id] }))] });
-        c.send({ type: 'history', list: history_.slice(-100) });
-      }
-      if (myStream && myPeerId < d.peerId) callPeer(d.peerId);
-      break;
     case 'peers_list':
-      if (!Array.isArray(d.list)) break;
-      d.list.forEach(p => { if (p && p.id && p.id !== myPeerId) { peersList[p.id] = p.name; connectTo(p.id); } });
+      if (d.passHash && !myPassHash) myPassHash = d.passHash;
+      if (Array.isArray(d.list)) {
+        d.list.forEach(p => {
+          if (p && p.id && p.id !== myPeerId) {
+            peersList[p.id] = p.name;
+            connectTo(p.id);
+          }
+        });
+      }
       renderMembers();
       break;
     case 'history':
       if (Array.isArray(d.list)) d.list.forEach(m => pushMsg(m, true));
       break;
     case 'msg': case 'file': case 'voice':
-      d.sid = c.peer; // المرسل الحقيقي هو الاتصال نفسه، لا ما تدّعيه الرسالة
+      d.sid = c.peer;
       pushMsg(d);
       break;
     case 'typing':
@@ -410,7 +491,7 @@ async function toggleVoice() {
 function getMedia(isVideo) {
   return navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true },
-    video: isVideo ? { facingMode: { ideal: facing }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 15, max: 24 } } : false
+    video: isVideo ? { facingMode: { ideal: facing }, width: { ideal: 640, max: 640 }, height: { ideal: 480, max: 480 }, frameRate: { ideal: 15, max: 30 } } : false
   });
 }
 async function startGroupCall(isVideo) {
@@ -426,13 +507,12 @@ async function startGroupCall(isVideo) {
     return;
   }
   startCallUI();
-  Object.keys(conns).forEach(id => callPeer(id));
+  Object.keys(conns).filter(id => authorizedPeers.has(id)).forEach(id => callPeer(id));
   sys(isVideo ? '📹 بدأت مكالمة الفيديو الجماعية' : '📞 بدأت المكالمة الصوتية');
 }
 function startCallUI() {
   $('videoArea').style.display = 'grid';
   $('endCallBtn').style.display = 'flex';
-  // الأزرار تبدأ من حالتها الطبيعية لأن الستريم جديد
   $('micBtn').classList.remove('off');
   $('camBtn').classList.remove('off');
   ['switchCamBtn', 'camBtn', 'screenBtn'].forEach(id => $(id).style.display = isVideoCallActive ? 'flex' : 'none');
@@ -444,6 +524,7 @@ function callPeer(id) {
   if (call) setupCall(call);
 }
 function handleIncomingCall(call) {
+  if (!authorizedPeers.has(call.peer)) { call.close(); return; }
   if (myStream) { answerCall(call); return; }
   callQueue.push(call);
   if (!pendingCall) showNextCall();
@@ -488,7 +569,6 @@ function setupCall(call) {
   const old = activeCalls[call.peer];
   activeCalls[call.peer] = call;
   if (old && old !== call) old.close();
-  // طبّق حالة الإيقاف الحالية على الاتصال الجديد
   ['audio', 'video'].forEach(kind => {
     if (pausedBy[call.peer]?.[kind]) applyOutgoing(call.peer, kind);
   });
@@ -507,12 +587,14 @@ function setupCall(call) {
 function optimizeBandwidth(pc) {
   if (!pc) return;
   pc.getSenders().forEach(s => {
-    if (s.track && s.track.kind === 'video') {
-      const p = s.getParameters();
-      if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      p.encodings[0].maxBitrate = 600000;
-      s.setParameters(p).catch(() => {});
-    }
+    if (!s.track || s.track.kind !== 'video') return;
+    const p = s.getParameters();
+    if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].maxBitrate = 300000;
+    p.encodings[0].maxFramerate = 15;
+    p.encodings[0].scaleResolutionDownBy = 1;
+    p.degradationPreference = 'balanced';
+    s.setParameters(p).catch(() => {});
   });
 }
 function addVideo(id, label, stream, isLocal) {
@@ -534,7 +616,6 @@ function addVideo(id, label, stream, isLocal) {
     card.appendChild(lbl);
 
     if (!isLocal) {
-      // الأزرار تُنشأ كعناصر DOM مباشرة حتى لا يُدرج معرّف العضو داخل كود JS
       const btns = document.createElement('div');
       btns.className = 'vid-btns';
 
@@ -574,22 +655,38 @@ function removeVideo(id) {
   if (!$('videoArea').children.length) $('videoArea').style.display = 'none';
 }
 
-/* ---------- إيقاف الإرسال لطرف واحد (يوفر النت فعلياً) ---------- */
+/* ---------- إيقاف الإرسال لطرف واحد (إصلاح replaceTrack) ---------- */
 function outgoingTrack(kind) {
   if (!myStream) return null;
   if (kind === 'audio') return myStream.getAudioTracks()[0] || null;
   return (screenStream ? screenStream.getVideoTracks()[0] : myStream.getVideoTracks()[0]) || null;
 }
-// يوقف أو يرجّع الإرسال لهذا الشخص فقط، لأن كل شخص له PeerConnection مستقل
-function applyOutgoing(peerId, kind) {
-  const pc = activeCalls[peerId]?.peerConnection;
-  if (!pc) return;
-  const sender = pc.getTransceivers().find(t => t.receiver.track && t.receiver.track.kind === kind)?.sender;
-  if (!sender) return;
-  const off = !!pausedBy[peerId]?.[kind];
-  sender.replaceTrack(off ? null : outgoingTrack(kind)).catch(() => {});
+function findSender(pc, kind) {
+  const byTransceiver = pc.getTransceivers().find(t => t.sender?.track?.kind === kind || t.receiver?.track?.kind === kind)?.sender;
+  if (byTransceiver) return byTransceiver;
+  return pc.getSenders().find(s => s.track?.kind === kind) || null;
 }
-// طلب من الطرف الثاني يوقف إرساله لي (يُرسل فقط عند التغيير)
+async function applyOutgoing(peerId, kind) {
+  const call = activeCalls[peerId];
+  const pc = call?.peerConnection;
+  if (!pc) return;
+  const sender = findSender(pc, kind);
+  if (!sender) return;
+
+  const off = !!pausedBy[peerId]?.[kind];
+  const track = off ? null : outgoingTrack(kind);
+
+  try {
+    await sender.replaceTrack(track);
+    const transceiver = pc.getTransceivers().find(t => t.sender === sender);
+    if (transceiver && kind === 'video') {
+      const currentDir = transceiver.direction;
+      if (off && currentDir === 'sendrecv') transceiver.direction = 'recvonly';
+      else if (!off && currentDir === 'recvonly') transceiver.direction = 'sendrecv';
+    }
+    if (!off && kind === 'video') optimizeBandwidth(pc);
+  } catch (_) {}
+}
 function requestRemote(peerId, kind, off) {
   wantOff[peerId] = wantOff[peerId] || {};
   if (!!wantOff[peerId][kind] === !!off) return;
@@ -598,12 +695,11 @@ function requestRemote(peerId, kind, off) {
 }
 function sendWant(peerId) {
   const c = conns[peerId];
-  if (!c || !c.open) return;
+  if (!c || !c.open || !authorizedPeers.has(peerId)) return;
   ['audio', 'video'].forEach(kind =>
     c.send({ type: 'media', kind, off: !!wantOff[peerId]?.[kind] })
   );
 }
-// استقبال طلب من الطرف الآخر: يوقف إرسالي له أو يرجعه
 function onRemotePause(peerId, kind, off) {
   if (kind !== 'audio' && kind !== 'video') return;
   pausedBy[peerId] = pausedBy[peerId] || {};
@@ -611,7 +707,7 @@ function onRemotePause(peerId, kind, off) {
   applyOutgoing(peerId, kind);
 }
 
-/* ---------- التحكم بالأصوات والفيديوهات البعيدة (محلي + طلب إيقاف الإرسال) ---------- */
+/* ---------- التحكم بالأصوات والفيديوهات البعيدة ---------- */
 function getRS(id) {
   if (!remoteState[id]) remoteState[id] = { muted: false, hidden: false };
   return remoteState[id];
@@ -619,7 +715,6 @@ function getRS(id) {
 function applyRemoteState(id) {
   const s = getRS(id);
   const muted = s.muted || allRemoteMuted;
-  // نطلب من الطرف الآخر يوقف إرساله لنا فعلياً
   requestRemote(id, 'audio', muted);
   requestRemote(id, 'video', s.hidden);
 
@@ -684,7 +779,6 @@ function toggleCam() {
   $('camBtn').classList.toggle('off', !t.enabled);
   toast(t.enabled ? '🎥 الكاميرا تعمل' : '🚫 الكاميرا متوقفة');
 }
-// يحدّث الفيديو المرسل لكل اتصال، ويحترم من أوقف الفيديو عنده
 function replaceVideo() {
   Object.keys(activeCalls).forEach(id => applyOutgoing(id, 'video'));
 }
@@ -715,7 +809,7 @@ async function switchCamera() {
   try {
     if (old) { old.stop(); myStream.removeTrack(old); }
     await new Promise(r => setTimeout(r, 250));
-    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: next }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 15, max: 24 } } });
+    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: next }, width: { ideal: 640, max: 640 }, height: { ideal: 480, max: 480 }, frameRate: { ideal: 15, max: 30 } } });
     const nt = ns.getVideoTracks()[0];
     myStream.addTrack(nt);
     replaceVideo();
@@ -738,6 +832,7 @@ async function switchCamera() {
 function leaveRoom() {
   endCall();
   Object.values(conns).forEach(c => c.close());
+  authorizedPeers.clear();
   if (peer) peer.destroy();
   window.onbeforeunload = null;
   location.reload();
